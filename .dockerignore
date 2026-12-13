@@ -1,0 +1,10 @@
+.git
+.pgo-history
+**/node_modules
+**/dist
+.env
+data
+docs
+info
+artifacts
+*.zip

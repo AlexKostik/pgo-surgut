@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет ПГО · Сургут</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e8ecf1;color:#182a43;font:15px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+article{max-width:1180px;margin:4vh auto;padding:16px}nav,header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav{margin:22px 0;justify-content:start}a{color:inherit;text-decoration:none;padding:10px 15px;border-radius:10px;display:inline-block;font-weight:600}
+a.active,.go{background:#1858dd;color:white}header{background:#102741;color:white;padding:19px 30px}header b{font-size:21px;letter-spacing:1px}
+main{border-radius:20px;overflow:hidden;background:white;box-shadow:0 12px 40px #223a5612}section{display:none;min-height:460px}section.active{display:grid;grid-template-columns:42% 58%}
+h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(24px,3vw,34px);letter-spacing:-1px}h2{font-size:27px}small,footer,aside,p{color:#576b83}footer{margin-top:19px}
+.panel,aside{padding:32px}.field,.ticket{border:1px solid #dfe5ec;padding:16px;border-radius:13px;margin:15px 0}.ticket strong{display:block;font-size:17px;margin:8px 0}
+.tag{font-size:12px;background:#dff5e8;color:#086044;padding:5px 10px;border-radius:12px;font-weight:600}.new{background:#e8efff;color:#144dc6}.blue{color:#1858dd}
+.map{position:relative;background:#dbe5e7;overflow:hidden}.map svg{width:100%;height:100%;position:absolute;inset:0}.pin{position:absolute;background:#1858dd;color:white;border:3px solid white;padding:7px 12px;border-radius:20px;box-shadow:0 2px 6px #18344b32}.caption{position:absolute;bottom:15px;left:15px;background:#fff;padding:6px;border-radius:6px}aside{background:#f4f7fb}aside h3{color:#182a43}.note{border-left:3px solid #1858dd;padding:0 16px;margin:22px 0}.step{padding:14px 0;border-bottom:1px solid #dee5ec}
+@media(max-width:740px){section.active{grid-template-columns:1fr}.map{min-height:300px}nav{gap:4px}nav a{font-size:13px;padding:7px}.panel,aside,header{padding:19px}article{margin:0 auto}}
+@media print{body{background:white}article{margin:0}nav,footer{display:none}section{display:grid;grid-template-columns:45% 55%;break-inside:avoid;min-height:0;margin-bottom:12mm}*{print-color-adjust:exact}}
+</style>
+<article>
+<small>СУРГУ &nbsp; / &nbsp; ОСНОВЫ WEB-ИНЖИНИРИНГА &nbsp; / &nbsp; 607-52</small>
+<h1>Портал городских обращений</h1>
+<p>Интерактивный макет. Выбери экран или пройди путь заявки по синим кнопкам.</p>
+<nav></nav>
+<main><header><b>ПГО &nbsp; · &nbsp; Сургут</b><span id="role"></span></header>
+<section id="map" data-title="Карта" data-role="Житель · Анна">
+<div class="panel"><div class="row"><h2>Обращения</h2><a href="#create" class="go">+ Подать</a></div>
+<div class="field">Поиск по адресу или номеру</div><small>Все категории &nbsp;⌄ &nbsp;&nbsp; Любой статус &nbsp;⌄</small>
+<div class="ticket"><div class="row"><small>№ 1042</small><span class="tag new">Новая</span></div><strong>Не горит фонарь у школы</strong>ул. Мира, 12</div>
+<div class="ticket"><div class="row"><small>№ 1041</small><span class="tag">Выполнена</span></div><strong>Сломана скамейка</strong>пр. Ленина, 32</div></div><div class="map"></div></section>
+<section id="create" data-title="Заявка" data-role="Житель · Анна">
+<div class="panel"><h2>Новое обращение</h2><small>Категория</small><div class="field">Снег и лёд &nbsp;⌄</div><small>Адрес</small><div class="field">пр. Ленина, 45</div><small>Описание</small><div class="field">Снег перекрыл выход на переход. С коляской приходится обходить по дороге.</div><a class="go" href="#join">Отправить обращение</a></div><div class="map"></div></section>
+<section id="join" data-title="Совпадение" data-role="Житель · Михаил">
+<div class="panel"><h2>Уже сообщали?</h2><p>Михаил отмечает тот же переход. Рядом есть открытая заявка.</p><div class="ticket"><span class="tag new">№ 1043 · 28 м</span><strong>Завален переход</strong><p>пр. Ленина, 45</p>Снег перекрыл выход на переход.</div><a href="#assign" class="go">Присоединиться</a><a href="#create">Это другая проблема</a></div><aside><h3>Одна работа, два участника</h3><div class="note">Заявка появится в разделе «Мои обращения». Автор и присоединившийся житель увидят общий результат.</div></aside></section>
+<section id="assign" data-title="Назначение" data-role="Диспетчер">
+<div class="panel"><small>ОЧЕРЕДЬ / № 1043</small><h2>Завален переход</h2><p>пр. Ленина, 45 · 2 участника</p><div class="field">Дорожная бригада &nbsp;⌄</div><div class="field">Срок &nbsp; 16.12.2026</div><a href="#work" class="go">Назначить</a></div><aside><h3>История</h3><div class="step">09:16 · Присоединился второй житель</div><div class="step">09:10 · Заявка зарегистрирована</div></aside></section>
+<section id="work" data-title="Выполнение" data-role="Исполнитель">
+<div class="panel"><small>МОИ ЗАДАЧИ / № 1043</small><h2>Отчёт о работе</h2><p>Завален переход · пр. Ленина, 45</p><div class="field">Выход на переход расчистили и обработали песком.</div><div class="field">✓ &nbsp; perehod.jpg</div><a href="#result" class="go">Завершить работу</a></div><aside><h3>Условия завершения</h3><p>Исполнитель принимает задачу. После выполнения он прикладывает фотографию и описывает результат.</p></aside></section>
+<section id="result" data-title="Результат" data-role="Житель · Анна или Михаил">
+<div class="panel"><span class="tag">Выполнена</span><h2>Завален переход</h2><p>№ 1043 · пр. Ленина, 45</p><div class="ticket"><small>Фотография результата · perehod.jpg</small><strong>Выход на переход расчистили и обработали песком.</strong></div><a class="go" href="#map">Вернуться на карту</a></div><aside><h3>История обращения</h3><div class="step">12:40 · Работа выполнена</div><div class="step">10:15 · Бригада приступила</div><div class="step">09:45 · Назначена бригада</div><div class="step">09:16 · Присоединился житель</div><div class="step">09:10 · Заявка создана</div></aside></section>
+</main><footer><span>Макет с условными данными. Изменения не сохраняются.</span><span>Александр Костин · 2026</span></footer>
+</article>
+<script>
+const frames=[...document.querySelectorAll('section')];
+for(const [i,s] of frames.entries()){
+ const a=document.createElement('a');a.href='#'+s.id;a.textContent='0'+(i+1)+'  '+s.dataset.title;document.querySelector('nav').append(a);
+}
+for (const el of document.querySelectorAll('.map')) el.innerHTML='<svg viewBox="0 0 600 500" preserveAspectRatio="xMidYMid slice"><defs><pattern id="grid" width="116" height="90" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><rect x="3" y="3" width="110" height="84" rx="8" fill="#e1e6e9" stroke="#fff" stroke-width="6"/><path stroke="#ced9df" stroke-width="11" fill="none" d="M22 18H90V72M22 32V70H70"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/><path fill="#bee1ce" d="M68 115L245 55L291 171L111 231Z"/><path stroke="white" fill="none" stroke-width="16" d="M0 315L600 123M300 0L490 500"/><path stroke="#a2cde9" fill="none" stroke-width="63" d="M-50 401Q110 369 274 440T660 319"/></svg><b class="pin" style="top:42%;left:45%">1043</b><b class="pin" style="top:22%;left:67%">1042</b><b class="pin" style="top:62%;left:23%;background:#148163">1041</b><small class="caption">Условная схема · Сургут</small>';
+function show(){const active=frames.find(s=>'#'+s.id===location.hash)||frames[0];document.getElementById('role').textContent=active.dataset.role;
+frames.forEach((s,i)=>{s.classList.toggle('active',s===active);document.querySelectorAll('nav a')[i].classList.toggle('active',s===active)})}
+onhashchange=show;show()
+</script></html>

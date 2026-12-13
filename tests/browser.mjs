@@ -1,0 +1,114 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { openStore } from '../db/store.js';
+import { createApp } from '../server/app.js';
+
+const dir = 'docs/screenshots';
+mkdirSync(dir, {recursive:true});
+const store = await openStore({url:process.env.TEST_DATABASE_URL,file:':memory:'});
+const server = createApp(store).listen(0,'127.0.0.1');
+await new Promise(r=>server.once('listening',r));
+const base = 'http://127.0.0.1:'+server.address().port;
+const browser = await chromium.launch({ channel:process.env.CHROME_CHANNEL || undefined });
+const issues=[];
+try {
+  const page = await browser.newPage({viewport:{width:1440,height:950},locale:'ru-RU'});
+  page.setDefaultTimeout(7500);
+  page.on('pageerror',err=>issues.push(err.message));
+  // Проверка интерфейса не зависит от ответов сервера тайлов.
+  await page.route('https://tile.openstreetmap.org/**', route=>route.abort());
+  const button = name=>page.getByRole('button',{name,exact:true});
+  const click = name=>button(name).click();
+  const shot = async name=>{
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),true,'Выход за край экрана: '+name);
+    await page.screenshot({path:dir+'/'+name+'.png',fullPage:true});
+  };
+  const login = async name=>{
+    await page.getByRole('button',{name:new RegExp(name)}).click();
+    await click('Войти');
+    await button('Выйти').waitFor();
+  };
+  const logout = ()=>click('Выйти');
+  const title='Переход завален снегом';
+  const open = ()=>page.locator('.ticket').filter({hasText:title}).first().click();
+  const form = async()=>{
+    await click('Подать обращение');
+    await click('Заполнить пример');
+  };
+  await page.goto(base);
+  await button('Войти').waitFor();
+  await shot('01-sign-in');
+  await login('Анна Орлова');
+  await page.locator('.ticket').first().waitFor();
+  if (await button('Схема').isVisible()) await click('Схема');
+  await shot('02-map');
+  await form();
+  await click('Отправить обращение');
+  await page.getByText('Вы участвуете').waitFor();
+  await logout();
+  await login('Михаил Белов');
+  await form();
+  await button('Присоединиться').waitFor();
+  if (await button('Схема').isVisible()) await click('Схема');
+  await shot('03-similar');
+  await click('Присоединиться');
+  await page.getByText('Участники · 2').waitFor();
+  await logout();
+  await login('Ольга Соколова');
+  await open();
+  await shot('04-dispatch');
+  await click('Назначить исполнителя');
+  await page.locator('.status.assigned').waitFor();
+  await logout();
+  await login('Дорожная бригада');
+  await open();
+  await click('Взять в работу');
+  await page.getByLabel('Что сделано').fill('Сугроб убран, выход на переход свободен.');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
+  await page.locator('input[type=file]').setInputFiles({ name:'test.png',mimeType:'image/png',buffer:png });
+  await click('Завершить работу');
+  await page.locator('.status.done').waitFor();
+  await logout();
+  for(const name of ['Анна Орлова','Михаил Белов']){
+    await login(name);
+    await click('Мои обращения');
+    await open();
+    await page.locator('.result').getByText('Сугроб убран, выход на переход свободен.').waitFor();
+    assert.equal(await page.locator('.journal li').count(),5);
+    assert.ok(await page.locator('img[alt="Фото результата"]').evaluate(img=>img.naturalWidth>0));
+    await logout();
+  }
+  console.log('HTTP: обе учётные записи видят отчёт и фото; БД '+store.dialect);
+  await page.setViewportSize({width:390,height:844});
+  await login('Михаил Белов');
+  await page.locator('.ticket').first().waitFor();
+  await shot('05-mobile');
+  await click('Карта');
+  await page.locator('.map-box').waitFor();
+  await click('Сводка');
+  await shot('06-summary');
+  await page.goto(pathToFileURL(resolve('docs/demo.html')).href);
+  await login('Анна Орлова');
+  await form();
+  await click('Отправить обращение');
+  await page.getByText('Вы участвуете').waitFor();
+  await logout();
+  await login('Михаил Белов');
+  await form();
+  await click('Присоединиться');
+  await page.getByText('Участники · 2').waitFor();
+  console.log('Автономный HTML: подача и присоединение прошли');
+  assert.deepEqual(issues,[]);
+} catch (error) {
+  console.error(issues, error);
+  const page = browser.contexts()[0]?.pages()[0];
+  if (page) console.error((await page.locator('body').innerText()).slice(0,1200));
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+  await new Promise(resolve=>server.close(resolve));
+  await store.close();
+}

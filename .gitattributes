@@ -1,0 +1,5 @@
+docs/demo.html linguist-generated=true
+docs/screenshots/** linguist-generated=true
+client/src/icons.js linguist-vendored=true
+*.png binary
+*.docx binary
