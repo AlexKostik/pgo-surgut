@@ -53,7 +53,7 @@ try {
   await button('Войти').waitFor();
   await shot('01-sign-in');
   // Если API Яндекса недоступен, метки и карточки должны продолжать работать.
-  await page.route('**/api/config', (route) => route.fulfill({ json: { yandexKey: 'test-only' } }));
+  process.env.YANDEX_MAPS_KEY = 'test-only';
   await page.route('https://api-maps.yandex.ru/**', (route) => route.abort());
   await login('Анна Орлова');
   await page.locator('.ol-viewport .map-label').first().click();
@@ -62,7 +62,7 @@ try {
     /^https:\/\/yandex\.ru\/maps\/.*pt=73\..*,61\./,
   );
   await click('К списку');
-  await page.unroute('**/api/config');
+  delete process.env.YANDEX_MAPS_KEY;
   await page.locator('.ol-viewport').waitFor();
   await page.locator('.ticket').first().waitFor();
   if (await button('Схема').isVisible()) await click('Схема');
@@ -120,7 +120,7 @@ try {
   await click('Сводка');
   await shot('06-summary');
   // Проверяем обмен координатами с имитацией API без реального ключа.
-  await page.route('**/api/config', (route) => route.fulfill({ json: { yandexKey: 'test-only' } }));
+  process.env.YANDEX_MAPS_KEY = 'test-only';
   await page.route('https://api-maps.yandex.ru/**', (route) =>
     route.fulfill({
       path: resolve('tests/yandex-stub.js'),
