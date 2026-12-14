@@ -52,6 +52,7 @@ export function createApp(store) {
     check(req.user, 'Войдите в систему.', 401);
     next();
   });
+  app.get('/api/config', (_, res) => res.json({ yandexKey: process.env.YANDEX_MAPS_KEY || '' }));
   app.get('/api/reports', async (req, res) => res.json(await store.reports(req.user)));
   app.post('/api/reports', async (req, res) => {
     res.status(201).json(await store.apply(req.user, 'create', req.body));
@@ -62,7 +63,6 @@ export function createApp(store) {
     res.json(await store.apply(req.user, action, { ...req.body, id: Number(id) }));
   });
   app.use('/api', (_, res) => res.status(404).json({ error: 'Маршрут не найден.' }));
-  app.get('/api/config', (_, res) => res.json({ yandexKey: process.env.YANDEX_MAPS_KEY || '' }));
   if (existsSync('frontend/dist/index.html')) app.use(express.static('frontend/dist'));
   else
     app.get('/', (_, res) =>

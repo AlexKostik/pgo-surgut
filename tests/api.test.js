@@ -82,6 +82,11 @@ async function setup(t, options = {}) {
 
 test('Вход обязателен, неверный пароль и повторное использование сессии после выхода запрещены', async (t) => {
   const { app, anna } = await setup(t);
+  assert.equal((await request(app, '/config')).status, 401);
+  const settings = await anna('/config');
+  assert.equal(settings.status, 200);
+  assert.deepEqual(settings.data, { yandexKey: process.env.YANDEX_MAPS_KEY || '' });
+  assert.equal((await anna('/unknown')).status, 404);
   assert.equal((await request(app, '/reports')).status, 401);
   assert.equal((await request(app, '/login', { login: 'anna', password: 'wrong' })).status, 401);
   await anna('/logout', {});
