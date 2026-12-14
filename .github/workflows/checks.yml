@@ -28,11 +28,11 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - run: npm ci && npm --prefix db ci
+      - run: npm ci
       - run: npm test
         env:
           TEST_DATABASE_URL: postgresql://postgres:test_only@127.0.0.1:5432/pgo_test
-      - run: npm --prefix client ci && npm run build
+      - run: npm --prefix frontend ci && npm run build
       - run: npm --prefix tests ci
       - run: PGPASSWORD=test_only createdb -h 127.0.0.1 -U postgres pgo_browser
       - run: node tests/browser.mjs
@@ -44,11 +44,8 @@ jobs:
         with:
           name: pgo-demo
           path: |
-            docs/demo.html
+            frontend/dist/
             docs/screenshots/
-            db/package-lock.json
-            client/package-lock.json
-            tests/package-lock.json
       - name: Проверить запуск из Compose
         run: |
           docker compose up --build -d --wait

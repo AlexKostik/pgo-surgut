@@ -3,45 +3,67 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { openStore } from '../db/store.js';
-import { createApp } from '../server/app.js';
+import { openStore } from '../backend/db/store.js';
+import { createApp } from '../backend/app.js';
 
 const dir = 'docs/screenshots';
-mkdirSync(dir, {recursive:true});
-const store = await openStore({url:process.env.TEST_DATABASE_URL,file:':memory:'});
-const server = createApp(store).listen(0,'127.0.0.1');
-await new Promise(r=>server.once('listening',r));
-const base = 'http://127.0.0.1:'+server.address().port;
-const browser = await chromium.launch({ channel:process.env.CHROME_CHANNEL || undefined });
-const issues=[];
+mkdirSync(dir, { recursive: true });
+const store = await openStore({ url: process.env.TEST_DATABASE_URL, file: ':memory:' });
+const server = createApp(store).listen(0, '127.0.0.1');
+await new Promise((r) => server.once('listening', r));
+const base = 'http://127.0.0.1:' + server.address().port;
+const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || undefined });
+const issues = [];
 try {
-  const page = await browser.newPage({viewport:{width:1440,height:950},locale:'ru-RU'});
+  const page = await browser.newPage({ viewport: { width: 1440, height: 950 }, locale: 'ru-RU' });
   page.setDefaultTimeout(7500);
-  page.on('pageerror',err=>issues.push(err.message));
+  page.on('pageerror', (err) => issues.push(err.message));
   // Проверка интерфейса не зависит от ответов сервера тайлов.
-  await page.route('https://tile.openstreetmap.org/**', route=>route.abort());
-  const button = name=>page.getByRole('button',{name,exact:true});
-  const click = name=>button(name).click();
-  const shot = async name=>{
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),true,'Выход за край экрана: '+name);
-    await page.screenshot({path:dir+'/'+name+'.png',fullPage:true});
+  await page.route('https://tile.openstreetmap.org/**', (route) => route.abort());
+  const button = (name) => page.getByRole('button', { name, exact: true });
+  const click = (name) => button(name).click();
+  const shot = async (name) => {
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+      true,
+      'Выход за край экрана: ' + name,
+    );
+    await page.screenshot({
+      path: dir + '/' + name + '.png',
+      fullPage: true,
+      animations: 'disabled',
+    });
   };
-  const login = async name=>{
-    await page.getByRole('button',{name:new RegExp(name)}).click();
+  const login = async (name) => {
+    await page.getByRole('button', { name: new RegExp(name) }).click();
     await click('Войти');
     await button('Выйти').waitFor();
   };
-  const logout = ()=>click('Выйти');
-  const title='Переход завален снегом';
-  const open = ()=>page.locator('.ticket').filter({hasText:title}).first().click();
-  const form = async()=>{
+  const logout = () => click('Выйти');
+  const title = 'Переход завален снегом';
+  const open = () => page.locator('.ticket').filter({ hasText: title }).first().click();
+  const form = async () => {
     await click('Подать обращение');
     await click('Заполнить пример');
   };
+  await page.goto(pathToFileURL(resolve('docs/design/index.html')).href);
+  await page.locator('#map .go').click();
+  await page.locator('#create.active .pin').first().waitFor();
   await page.goto(base);
   await button('Войти').waitFor();
   await shot('01-sign-in');
+  // Если API Яндекса недоступен, метки и карточки должны продолжать работать.
+  await page.route('**/api/config', (route) => route.fulfill({ json: { yandexKey: 'test-only' } }));
+  await page.route('https://api-maps.yandex.ru/**', (route) => route.abort());
   await login('Анна Орлова');
+  await page.locator('.ol-viewport .map-label').first().click();
+  assert.match(
+    await page.locator('a.map-link').getAttribute('href'),
+    /^https:\/\/yandex\.ru\/maps\/.*pt=73\..*,61\./,
+  );
+  await click('К списку');
+  await page.unroute('**/api/config');
+  await page.locator('.ol-viewport').waitFor();
   await page.locator('.ticket').first().waitFor();
   if (await button('Схема').isVisible()) await click('Схема');
   await shot('02-map');
@@ -67,22 +89,29 @@ try {
   await open();
   await click('Взять в работу');
   await page.getByLabel('Что сделано').fill('Сугроб убран, выход на переход свободен.');
-  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
-  await page.locator('input[type=file]').setInputFiles({ name:'test.png',mimeType:'image/png',buffer:png });
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+    'base64',
+  );
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'test.png', mimeType: 'image/png', buffer: png });
   await click('Завершить работу');
   await page.locator('.status.done').waitFor();
   await logout();
-  for(const name of ['Анна Орлова','Михаил Белов']){
+  for (const name of ['Анна Орлова', 'Михаил Белов']) {
     await login(name);
     await click('Мои обращения');
     await open();
     await page.locator('.result').getByText('Сугроб убран, выход на переход свободен.').waitFor();
-    assert.equal(await page.locator('.journal li').count(),5);
-    assert.ok(await page.locator('img[alt="Фото результата"]').evaluate(img=>img.naturalWidth>0));
+    assert.equal(await page.locator('.journal li').count(), 5);
+    assert.ok(
+      await page.locator('img[alt="Фото результата"]').evaluate((img) => img.naturalWidth > 0),
+    );
     await logout();
   }
-  console.log('HTTP: обе учётные записи видят отчёт и фото; БД '+store.dialect);
-  await page.setViewportSize({width:390,height:844});
+  console.log('HTTP: обе учётные записи видят отчёт и фото; БД ' + store.dialect);
+  await page.setViewportSize({ width: 390, height: 844 });
   await login('Михаил Белов');
   await page.locator('.ticket').first().waitFor();
   await shot('05-mobile');
@@ -90,7 +119,38 @@ try {
   await page.locator('.map-box').waitFor();
   await click('Сводка');
   await shot('06-summary');
-  await page.goto(pathToFileURL(resolve('docs/demo.html')).href);
+  // Проверяем обмен координатами с имитацией API без реального ключа.
+  await page.route('**/api/config', (route) => route.fulfill({ json: { yandexKey: 'test-only' } }));
+  await page.route('https://api-maps.yandex.ru/**', (route) =>
+    route.fulfill({
+      path: resolve('tests/yandex-stub.js'),
+      contentType: 'text/javascript',
+    }),
+  );
+  await click('Все обращения');
+  await click('Подать обращение');
+  const map = page.locator('.tiles.yandex');
+  await map.locator('button').first().waitFor();
+  await map.click({ position: { x: 12, y: 115 } });
+  assert.equal(await page.getByLabel('Широта').inputValue(), '61.25080');
+  assert.equal(await page.getByLabel('Долгота').inputValue(), '73.39470');
+  await click('Назад');
+  await click('Карта');
+  await map.locator('button').first().click();
+  await page.locator('.map-link').waitFor();
+  console.log('Яндекс Карты: проверены метки и координаты с тестовой заменой API');
+  await page.goto(pathToFileURL(resolve('frontend/dist/index.html')).href);
+  await page.locator('.login').waitFor();
+  assert.ok(
+    await page.evaluate(
+      () => document.querySelector('link[rel="stylesheet"][href$=".css"]')?.sheet,
+    ),
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(
+    await page.locator('.login').evaluate((el) => getComputedStyle(el).animationName),
+    'none',
+  );
   await login('Анна Орлова');
   await form();
   await click('Отправить обращение');
@@ -101,14 +161,14 @@ try {
   await click('Присоединиться');
   await page.getByText('Участники · 2').waitFor();
   console.log('Автономный HTML: подача и присоединение прошли');
-  assert.deepEqual(issues,[]);
+  assert.deepEqual(issues, []);
 } catch (error) {
   console.error(issues, error);
   const page = browser.contexts()[0]?.pages()[0];
-  if (page) console.error((await page.locator('body').innerText()).slice(0,1200));
+  if (page) console.error((await page.locator('body').innerText()).slice(0, 1200));
   process.exitCode = 1;
 } finally {
   await browser.close();
-  await new Promise(resolve=>server.close(resolve));
+  await new Promise((resolve) => server.close(resolve));
   await store.close();
 }

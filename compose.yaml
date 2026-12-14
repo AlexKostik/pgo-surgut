@@ -18,6 +18,7 @@ services:
   web:
     build: .
     environment:
+      YANDEX_MAPS_KEY: ${YANDEX_MAPS_KEY:-}
       PGHOST: db
       PGUSER: pgo
       PGPASSWORD: ${POSTGRES_PASSWORD:-pgo_local_demo}
