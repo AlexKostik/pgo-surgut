@@ -1,4 +1,5 @@
 import React from 'react';
+import mark from '../images/mark.svg';
 import { icons } from './icons.js';
 import { statuses, late } from '../../../shared/model.js';
 
@@ -22,9 +23,7 @@ export function Icon({ name, size = 18 }) {
 export function Brand() {
   return (
     <div className="brand">
-      <span className="logo">
-        <Icon name="MapPin" size={24} />
-      </span>
+      <img className="logo" src={mark} alt="" width="42" height="42" />
       ПГО<b>Сургут</b>
     </div>
   );

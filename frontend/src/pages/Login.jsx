@@ -46,7 +46,7 @@ function CityArt() {
     </svg>
   );
 }
-export function Login({ onLogin, error, busy }) {
+export function Login({ onLogin, error, busy, back }) {
   const [login, setLogin] = useState('anna');
   const [password, setPassword] = useState('surgut-demo');
   return (
@@ -73,6 +73,9 @@ export function Login({ onLogin, error, busy }) {
             onLogin({ login, password });
           }}
         >
+          <button type="button" className="plain to-home" disabled={busy} onClick={back}>
+            <Icon name="ArrowLeft" /> На главную
+          </button>
           <div className="demo-label">
             <Icon name="ShieldCheck" />
             Учебный проект СурГУ

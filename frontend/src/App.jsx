@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { roles } from '../../shared/model.js';
 import { api, standalone } from './api.js';
 import { Brand, Icon, ErrorBox } from './components/UI.jsx';
+import { Home } from './pages/Home.jsx';
 import { Login } from './pages/Login.jsx';
 import { NewReport } from './pages/NewReport.jsx';
 import { Detail } from './pages/Report.jsx';
@@ -12,7 +13,9 @@ const empty = { query: '', status: '', category: '' };
 export function App() {
   const [user, setUser] = useState(null);
   const [rows, setRows] = useState([]);
-  const [page, setPage] = useState('all');
+  const [page, setPage] = useState('home');
+  const [destination, setDestination] = useState('all');
+  const [category, setCategory] = useState('snow');
   const [selected, setSelected] = useState(null);
   const [filters, setFilters] = useState(empty);
   const [busy, setBusy] = useState(true);
@@ -36,11 +39,18 @@ export function App() {
     setPage(next);
     setFilters(empty);
   }
+  // Если посетитель ещё не вошёл, сохраняем его выбор до входа.
+  function start(next, topic = 'snow') {
+    setCategory(topic);
+    setDestination(next);
+    navigate(user ? next : 'login');
+  }
   function reportError(err) {
     if (err.status === 401) {
       setUser(null);
       setRows([]);
-      navigate('all');
+      setDestination('all');
+      navigate('login');
     }
     setError(
       err.message === 'Failed to fetch'
@@ -66,7 +76,9 @@ export function App() {
     const { user: profile } = await api(credentials ? '/login' : '/session', credentials);
     if (profile) {
       setUser(profile);
-      navigate('all');
+      // Диспетчер и исполнитель сразу попадают в свою очередь.
+      if (profile.role !== 'resident') navigate('all');
+      else navigate(credentials ? destination : 'home');
       await refresh();
     }
   }
@@ -75,7 +87,8 @@ export function App() {
     setUser(null);
     setRows([]);
     setToast('');
-    navigate('all');
+    setDestination('all');
+    navigate('home');
   }
   useEffect(() => {
     run(() => login());
@@ -107,7 +120,17 @@ export function App() {
           r.id,
       );
     });
-  if (!user) return <Login error={error} busy={busy} onLogin={(data) => run(() => login(data))} />;
+  if (page === 'home')
+    return <Home error={error} user={user} start={start} busy={busy} logout={() => run(logout)} />;
+  if (!user)
+    return (
+      <Login
+        back={() => navigate('home')}
+        error={error}
+        busy={busy}
+        onLogin={(data) => run(() => login(data))}
+      />
+    );
   const nav = [
     ['all', allTitle, 'List'],
     ...(resident ? [['mine', 'Мои обращения', 'UserRound']] : []),
@@ -124,7 +147,7 @@ export function App() {
 
   function showPage() {
     if (current) return <Detail {...props} r={current} />;
-    if (page === 'new') return <NewReport {...props} />;
+    if (page === 'new') return <NewReport {...props} category={category} />;
     if (page === 'stats') {
       function filter(status, category) {
         navigate('all');
@@ -140,7 +163,8 @@ export function App() {
     return (
       <Dashboard
         key={page}
-        {...{ rows, page, user, allTitle, filters, setFilters, busy, error, open, navigate }}
+        {...{ rows, page, user, allTitle, filters, setFilters, busy, error, open }}
+        newReport={() => start('new')}
         refresh={() => run(refresh)}
       />
     );
@@ -150,12 +174,22 @@ export function App() {
     <>
       <header>
         <div className="header-inner">
-          <Brand />
+          {resident ? (
+            <button
+              className="home-button"
+              aria-label="На главную"
+              onClick={() => navigate('home')}
+            >
+              <Brand />
+            </button>
+          ) : (
+            <Brand />
+          )}
           <nav>
             {nav.map(([key, title, icon]) => (
               <button
                 key={key}
-                className={page === key ? 'active' : ''}
+                className={(page === 'map' ? 'all' : page) === key ? 'active' : ''}
                 onClick={() => {
                   navigate(key);
                   run(refresh);

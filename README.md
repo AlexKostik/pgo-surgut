@@ -11,11 +11,14 @@
 ![Список обращений и резервная схема Сургута](docs/screenshots/02-map.png)
 
 
+На главной странице можно выбрать категорию и перейти к подаче обращения. После входа под профилем жителя откроется форма с выбранной категорией. Кнопка «Карта обращений» ведёт к карте. Нажмите на логотип ПГО, чтобы вернуться на главную.
+
 ## Где что менять
 
 | Задача | Файл или папка |
 | --- | --- |
 | Посмотреть шесть экранов без запуска сервера | [docs/design/index.html](docs/design/index.html) и соседние [style.css](docs/design/style.css), [script.js](docs/design/script.js) |
+| Изменить главную страницу | [Home.jsx](frontend/src/pages/Home.jsx), [home.css](frontend/src/styles/home.css) и [рисунки](frontend/src/images/) |
 | Найти точку входа сайта | [frontend/index.html](frontend/index.html) → [main.jsx](frontend/src/main.jsx) → [App.jsx](frontend/src/App.jsx) |
 | Изменить вход, список или карточку | [pages](frontend/src/pages/) → Login, Dashboard или Report |
 | Изменить подачу обращения или сводку | [NewReport.jsx](frontend/src/pages/NewReport.jsx) или [Statistics.jsx](frontend/src/pages/Statistics.jsx) |

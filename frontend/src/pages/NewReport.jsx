@@ -3,9 +3,9 @@ import { bounds, categories, matches, mine, distance, radius } from '../../../sh
 import { Icon, ErrorBox } from '../components/UI.jsx';
 import { Photo } from '../components/Photo.jsx';
 import { CityMap } from '../map/CityMap.jsx';
-export function NewReport({ rows, user, send, back, error, busy }) {
+export function NewReport({ rows, user, send, back, error, busy, category = 'snow' }) {
   const [draft, setDraft] = useState({
-    category: 'snow',
+    category,
     title: '',
     description: '',
     address: '',

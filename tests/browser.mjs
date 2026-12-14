@@ -35,11 +35,15 @@ try {
     });
   };
   const login = async (name) => {
+    if (await page.locator('.home').isVisible()) await click('Войти');
     await page.getByRole('button', { name: new RegExp(name) }).click();
     await click('Войти');
     await button('Выйти').waitFor();
   };
-  const logout = () => click('Выйти');
+  const logout = async () => {
+    await click('Выйти');
+    await page.locator('.home').waitFor();
+  };
   const title = 'Переход завален снегом';
   const open = () => page.locator('.ticket').filter({ hasText: title }).first().click();
   const form = async () => {
@@ -51,7 +55,28 @@ try {
   await page.locator('#create.active .pin').first().waitFor();
   await page.goto(base);
   await button('Войти').waitFor();
+  await page.locator('.home').waitFor();
+  assert.ok(await page.locator('link[rel="icon"]').getAttribute('href'));
+  await shot('00-home');
+  for (const width of [320, 390, 768, 1024]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+      'Главная шире экрана ' + width,
+    );
+    if (width === 390) await shot('00-home-mobile');
+  }
+  await page.setViewportSize({ width: 1440, height: 950 });
+  await click('Дороги');
   await shot('01-sign-in');
+  await login('Анна Орлова');
+  assert.equal(await page.locator('.editor select').first().inputValue(), 'roads');
+  await click('На главную');
+  await click('Карта обращений');
+  await page.locator('.map-box').waitFor();
+  await logout();
+  await page.locator('.home').waitFor();
+  console.log('Главная: категория сохранилась после входа, карта открывается');
   // Если API Яндекса недоступен, метки и карточки должны продолжать работать.
   process.env.YANDEX_MAPS_KEY = 'test-only';
   await page.route('https://api-maps.yandex.ru/**', (route) => route.abort());
@@ -140,6 +165,8 @@ try {
   await page.locator('.map-link').waitFor();
   console.log('Яндекс Карты: проверены метки и координаты с тестовой заменой API');
   await page.goto(pathToFileURL(resolve('frontend/dist/index.html')).href);
+  await page.locator('.home').waitFor();
+  await click('Войти');
   await page.locator('.login').waitFor();
   assert.ok(
     await page.evaluate(

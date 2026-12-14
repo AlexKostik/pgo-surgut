@@ -1,0 +1,111 @@
+<svg preserveAspectRatio="none" viewBox="0 0 900 490" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <title>Сургут. Югорский мост через Обь</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#98CDF9"/><stop offset=".43" stop-color="#DAEFFF"/>
+      <stop offset=".72" stop-color="#FFE7CD"/>
+    </linearGradient>
+    <linearGradient id="river" x2=".28" y2="1">
+      <stop stop-color="#BCDFF9"/><stop offset="1" stop-color="#4A9DDB"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#FFF6C1"/><stop offset="1" stop-color="#FFB063"/>
+    </linearGradient>
+    <linearGradient id="mist">
+      <stop stop-color="#E9F5FF"/><stop offset=".22" stop-color="#E9F5FF" stop-opacity=".85"/>
+      <stop offset=".53" stop-color="#E9F5FF" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="windows" width="12" height="13" patternUnits="userSpaceOnUse">
+      <rect x="3" y="3" width="5" height="7" fill="#E0F5FF"/>
+    </pattern>
+    <g id="block">
+      <path d="M0 0h46v126H0z" fill="#7AAADA"/><path d="M46 0h17v126H46z" fill="#558AC6"/>
+      <path d="M0 0h45v126H0z" fill="url(#windows)"/>
+      <path d="M-1 0h65" stroke="#FDFBFA" stroke-width="4"/>
+      <path d="M13-7h27v6H13z" fill="#76A6D7"/>
+    </g>
+    <path id="pine" d="M0 0l-8 26 4-2-9 22 6-3-12 25 8-3-13 25h48L11 65l8 3L7 43l6 3-9-22 4 2z"/>
+    <g id="grove">
+      <use href="#pine" transform="translate(0 28) scale(.7)"/><use href="#pine" x="22"/>
+      <use href="#pine" transform="translate(49 20) scale(.85)"/>
+      <use href="#pine" transform="translate(67 38) scale(.65)"/>
+    </g>
+    <g id="pier">
+      <path d="M-12 0H12L6 10V63H-6V10Z" fill="#457BB5"/>
+      <path d="M-7 0H2V63H-6V10L-12 0Z" fill="#DAEAFB"/>
+      <path d="M-11 59h23l4 6h-31Z" fill="#365F90"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h900v490H0z"/>
+  <circle cx="420" cy="210" r="95" fill="#FFF2CD" opacity=".37"/>
+  <circle cx="420" cy="210" r="76" fill="url(#sun)"/>
+  <g fill="#FFF" opacity=".78">
+    <path d="M157 109c19-4 26-18 54-14 12-36 66-49 90-7 18-8 38 6 40 14l57 7Z"/>
+    <path d="M655 135c27-3 41-15 76-13 14-27 53-32 73-16 21-40 78-40 96-20v49z"/>
+    <path d="M212 198q50-10 99-7l90 7zm428-41 156-5 78 5zM297 127l57-5 101 5z"/>
+  </g>
+  <g stroke="#3C72AB" stroke-width="2.4" stroke-linecap="round">
+    <path d="M446 85q9-2 15 6 4-9 14-10M485 65q5 0 9 4 3-6 10-7M482 108q6-1 10 4 3-6 10-7"/>
+  </g>
+  <!-- Дальний берег -->
+  <path fill="#ABC9E1" d="M120 328v-59h94v-23h47v44h31v-29h29v32h55v-48h18v23h16v-10h18v44h29v-29h35v-19h15v45h39v-28h39v19h61v-61h25v25h54v-35h32v61h34v-88h25v60h14v-25h76v121z"/>
+  <g opacity=".86">
+    <use href="#block" transform="translate(226 231) scale(.8)"/>
+    <use href="#block" transform="translate(278 204) scale(.72 1.05)"/>
+    <use href="#block" transform="translate(330 268) scale(.6)"/>
+    <use href="#block" transform="translate(643 265) scale(.6)"/>
+    <use href="#block" transform="translate(699 225) scale(.78)"/>
+    <use href="#block" transform="translate(763 183) scale(.88 1.23)"/>
+    <use href="#block" transform="translate(834 203) scale(1.05 1.1)"/>
+  </g>
+  <path fill="#5591C3" d="M111 309q100-29 195 0t170 6l133-4 189-26 102 8v62H111z"/>
+  <g fill="#3676AF">
+    <use href="#grove" transform="translate(212 264) scale(.67)"/>
+    <use href="#grove" transform="translate(652 282) scale(.46)"/>
+    <use href="#grove" transform="translate(721 269) scale(.6)"/>
+    <use href="#grove" transform="translate(828 241) scale(.89)"/>
+  </g>
+  <path fill="url(#river)" d="M0 326h900v164H0z"/>
+  <path fill="#FFEBC2" d="M350 327h135l-26 7 11 3-90 1 32-6zm39 29h68l-44 4zm-21 27 81-3-19 6h-49zm12 28h55l-31 6z"/>
+  <path stroke="#E3F8FF" stroke-linecap="round" stroke-width="3" d="M310 344h72m92-3h66m-22 31h74m38-18h101m-296 51h76m-58 34h110m-208-67h43m175 30h77m-150 69h82"/>
+  <path fill="#327FC1" opacity=".45" d="M543 350h63l-41 10 49 6-54 9 25 10-38 7 39 15-64-12 41-11-33-4 26-13-40-7z"/>
+  <!-- Пилон, ванты и пролёты Югорского моста -->
+  <g transform="translate(0 302) skewY(-2)">
+    <use href="#pier" x="227"/><use href="#pier" x="312"/><use href="#pier" x="718"/><use href="#pier" x="816"/>
+    <path d="M549-12h43l13 73-71 1z" fill="#1E528D"/>
+    <path d="M549 0h20l-7 62h-28z" fill="#A2CEEF"/>
+    <path d="M527 62h80l9 9h-98z" fill="#154A82"/>
+    <path d="M132-10H900V6H132Z" fill="#14477C"/>
+    <path d="M132-7H900V-1H132Z" fill="#5B98C9"/>
+    <path stroke="#FFF" stroke-width="3" d="M132-11H900"/>
+    <path stroke="#336193" stroke-width="1.5" d="M148-18H900"/>
+    <path stroke="#336193" stroke-width="6" stroke-dasharray="2 13" d="M148-15H900"/>
+    <path d="M394-12h38v-8h-10l-6-6h-18zm259 0h30v-7l-6-4h-18z" fill="#FF7143"/>
+    <path d="M258-12h39v-13h-39zm483 0h34v-9h-34z" fill="#215993"/>
+  </g>
+  <path d="M551 284 565 41h12l13 241z" fill="#FA6947"/>
+  <path d="M577 41h7l21 241h-15z" fill="#B63D35"/>
+  <path fill="#FFD4B4" d="M565 41h6l-7 241h-13z"/>
+  <path d="M574 41V25" stroke="#345581" stroke-width="2.5"/><circle cx="574" cy="25" r="3" fill="#F35033"/>
+  <g stroke="#365D92" stroke-width="1.9">
+    <path d="M565 55 274 281M564 70 308 280M563 85 342 279M562 100 376 278M561 115 410 277M560 130 444 275M559 145 478 274M558 160 512 273"/>
+    <path d="M584 55 854 262M585 70 822 263M587 85 790 264M588 100 758 265M589 115 726 266M590 130 694 267M592 145 662 268M593 160 630 269"/>
+  </g>
+  <!-- Заснеженная набережная -->
+  <path d="M900 323Q743 349 672 406L538 490H900Z" fill="#C5E5FF"/>
+  <path d="M900 321Q759 348 683 392L571 475Q698 408 900 384Z" fill="#F4FAFF"/>
+  <g fill="#3975AF">
+    <use href="#grove" transform="translate(769 260) scale(1.24)"/>
+    <use href="#grove" transform="translate(853 210) scale(1.6)"/>
+  </g>
+  <path d="M900 349Q774 355 686 435L519 490H900Z" fill="#8CC2F0"/>
+  <path d="M900 369Q783 349 692 434L573 490H900Z" fill="#F8FCFF"/>
+  <path d="M900 421Q792 366 645 490H900Z" fill="#BCDDFC"/>
+  <g fill="#154E88">
+    <use href="#grove" transform="translate(785 307) scale(1.92)"/>
+    <use href="#grove" transform="translate(695 362) scale(1.55)"/>
+  </g>
+  <path d="M0 368q211-32 362 35l183 87H0z" fill="#C2E3FF"/>
+  <path d="M0 390q164-53 411 61l133 39H0z" fill="#F7FCFF"/>
+  <path d="M0 0h900v490H0z" fill="url(#mist)"/>
+</svg>

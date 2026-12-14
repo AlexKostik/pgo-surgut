@@ -16,9 +16,9 @@ export function Dashboard({
   error,
   refresh,
   open,
-  navigate,
+  newReport,
 }) {
-  const [mobileMap, setMobileMap] = useState(false);
+  const [mobileMap, setMobileMap] = useState(page === 'map');
   const resident = user.role === 'resident';
   const filtered = rows.filter(
     (r) =>
@@ -47,7 +47,7 @@ export function Dashboard({
             <Icon name="RefreshCw" />
           </button>
           {resident && (
-            <button className="primary" onClick={() => navigate('new')}>
+            <button className="primary" onClick={newReport}>
               <Icon name="Plus" />
               Подать обращение
             </button>
