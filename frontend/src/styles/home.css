@@ -1,6 +1,3 @@
-.home-header .brand {
-  display: flex;
-}
 .home-header {
   background: #fff;
   color: var(--ink);

@@ -53,7 +53,7 @@ function StreetPattern() {
   );
 }
 
-export function Scheme({ rows, point, choose, open }) {
+export function Scheme({ rows, point, choose, open, highlight, setHighlight }) {
   const box = { west: 73.339, east: 73.47, south: 61.212, north: 61.287 };
   // При ручном вводе дальних координат расширяем видимую область.
   for (const p of [...rows, point].filter(Boolean)) {
@@ -80,7 +80,11 @@ export function Scheme({ rows, point, choose, open }) {
       {rows.map((r) => (
         <button
           type="button"
-          className={'pin ' + r.status}
+          className={'pin ' + r.status + (highlight === r.id ? ' highlighted' : '')}
+          onMouseEnter={() => setHighlight?.(r.id)}
+          onMouseLeave={() => setHighlight?.(null)}
+          onFocus={() => setHighlight?.(r.id)}
+          onBlur={() => setHighlight?.(null)}
           key={r.id}
           style={position(r)}
           title={r.title}

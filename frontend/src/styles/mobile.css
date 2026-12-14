@@ -42,6 +42,15 @@
   .ticket .type-icon {
     display: none;
   }
+  .ticket-list {
+    padding: 8px;
+  }
+  .ticket {
+    padding: 13px 10px;
+  }
+  .summary strong {
+    font-size: 16px;
+  }
 }
 @media (max-width: 760px) {
   .login {
@@ -129,6 +138,17 @@
   .layout > * {
     width: 100%;
   }
+  .dashboard .legend button {
+    font-size: 11px;
+    padding: 6px;
+    gap: 4px;
+  }
+  .dashboard .legend {
+    gap: 2px;
+    padding: 4px;
+    max-width: calc(100% - 18px);
+    justify-content: center;
+  }
   .dashboard > .map-box,
   .mobile-map .ticket-list {
     display: none;
@@ -191,9 +211,6 @@
     padding: 18px;
   }
   .legend {
-    gap: 7px;
-    font-size: 11px;
-    padding: 8px;
     left: 9px;
     top: 9px;
   }
@@ -241,6 +258,15 @@
   }
   .ticket .type-icon {
     display: none;
+  }
+  .ticket-list {
+    padding: 8px;
+  }
+  .ticket {
+    padding: 13px 10px;
+  }
+  .summary strong {
+    font-size: 16px;
   }
   nav button {
     padding: 8px 5px;

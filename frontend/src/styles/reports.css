@@ -115,6 +115,23 @@ footer {
   background: #ffeae7;
   font-size: 14px;
 }
+.detail .map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--blue);
+  background: #edf4ff;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-weight: 600;
+}
+.detail .map-link:hover {
+  background: #deebff;
+  text-decoration: none;
+}
+.journal li:first-child strong {
+  color: #1854bd;
+}
 .journal ol {
   list-style: none;
   padding: 0;

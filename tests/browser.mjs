@@ -72,9 +72,15 @@ try {
   await login('Анна Орлова');
   assert.equal(await page.locator('.editor select').first().inputValue(), 'roads');
   await click('На главную');
+  await page.setViewportSize({ width: 320, height: 780 });
+  assert.ok(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+    'Главная после входа',
+  );
   await click('Карта обращений');
   await page.locator('.map-box').waitFor();
   await logout();
+  await page.setViewportSize({ width: 1440, height: 950 });
   await page.locator('.home').waitFor();
   console.log('Главная: категория сохранилась после входа, карта открывается');
   // Если API Яндекса недоступен, метки и карточки должны продолжать работать.
@@ -92,6 +98,14 @@ try {
   await page.locator('.ticket').first().waitFor();
   if (await button('Схема').isVisible()) await click('Схема');
   await shot('02-map');
+  const firstTicket = page.locator('.ticket').first();
+  await firstTicket.hover();
+  await page.locator('.pin.highlighted').waitFor();
+  await click('Новая');
+  assert.equal(await page.getByLabel('Статус', { exact: true }).inputValue(), 'new');
+  assert.equal(await page.locator('.ticket').count(), await page.locator('.pin.new').count());
+  await click('Сбросить фильтры');
+  await page.locator('.pin.working').first().waitFor();
   await form();
   await click('Отправить обращение');
   await page.getByText('Вы участвуете').waitFor();
@@ -142,6 +156,8 @@ try {
   await shot('05-mobile');
   await click('Карта');
   await page.locator('.map-box').waitFor();
+  await click('Схема');
+  await shot('05-mobile-map');
   await click('Сводка');
   await shot('06-summary');
   // Проверяем обмен координатами с имитацией API без реального ключа.
