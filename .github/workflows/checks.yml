@@ -32,7 +32,7 @@ jobs:
       - run: npm test
         env:
           TEST_DATABASE_URL: postgresql://postgres:test_only@127.0.0.1:5432/pgo_test
-      - run: npm --prefix frontend install && npm run build
+      - run: npm --prefix frontend ci && npm run build
       - run: npm --prefix tests ci
       - run: PGPASSWORD=test_only createdb -h 127.0.0.1 -U postgres pgo_browser
       - run: node tests/browser.mjs
@@ -46,8 +46,6 @@ jobs:
           path: |
             frontend/dist/
             docs/screenshots/
-            frontend/package-lock.json
-            tests/package-lock.json
       - name: Проверить запуск из Compose
         run: |
           docker compose up --build -d --wait

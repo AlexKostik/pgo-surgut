@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { categories, matches, mine, distance, radius } from '../../../shared/model.js';
+import { bounds, categories, matches, mine, distance, radius } from '../../../shared/model.js';
 import { Icon, ErrorBox } from '../components/UI.jsx';
 import { Photo } from '../components/Photo.jsx';
 import { CityMap } from '../map/CityMap.jsx';
@@ -14,10 +14,12 @@ export function NewReport({ rows, user, send, back, error, busy }) {
   });
   const update = (patch) => setDraft((prev) => ({ ...prev, ...patch }));
   const choose = (p) => update({ lat: p.lat.toFixed(5), lng: p.lng.toFixed(5) });
-  const point =
-    draft.lat && draft.lng
-      ? { category: draft.category, lat: Number(draft.lat), lng: Number(draft.lng) }
-      : null;
+  // Пока координаты вводятся вручную, не передаём карте неполную точку.
+  const lat = Number(draft.lat);
+  const lng = Number(draft.lng);
+  const inCity =
+    lat >= bounds.south && lat <= bounds.north && lng >= bounds.west && lng <= bounds.east;
+  const point = inCity ? { category: draft.category, lat, lng } : null;
   const similar = point ? matches(rows, point) : [];
   function example() {
     update({
@@ -99,8 +101,8 @@ export function NewReport({ rows, user, send, back, error, busy }) {
             <input
               type="number"
               step="any"
-              min="61.18"
-              max="61.34"
+              min={bounds.south}
+              max={bounds.north}
               placeholder="На карте"
               required
               value={draft.lat}
@@ -112,8 +114,8 @@ export function NewReport({ rows, user, send, back, error, busy }) {
             <input
               type="number"
               step="any"
-              min="73.23"
-              max="73.62"
+              min={bounds.west}
+              max={bounds.east}
               placeholder="На карте"
               required
               value={draft.lng}

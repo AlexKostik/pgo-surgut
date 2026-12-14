@@ -10,6 +10,7 @@ export default defineConfig({
   // Обычный скрипт позволяет открывать dist/index.html с диска без сервера.
   build: {
     modulePreload: false,
+    cssCodeSplit: false,
     rollupOptions: { output: { format: 'iife', inlineDynamicImports: true } },
   },
   plugins: [

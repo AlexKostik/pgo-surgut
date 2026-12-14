@@ -119,9 +119,38 @@ try {
   await page.locator('.map-box').waitFor();
   await click('Сводка');
   await shot('06-summary');
+  // Проверяем обмен координатами с имитацией API без реального ключа.
+  await page.route('**/api/config', (route) => route.fulfill({ json: { yandexKey: 'test-only' } }));
+  await page.route('https://api-maps.yandex.ru/**', (route) =>
+    route.fulfill({
+      path: resolve('tests/yandex-stub.js'),
+      contentType: 'text/javascript',
+    }),
+  );
+  await click('Все обращения');
+  await click('Подать обращение');
+  const map = page.locator('.tiles.yandex');
+  await map.locator('button').first().waitFor();
+  await map.click({ position: { x: 12, y: 115 } });
+  assert.equal(await page.getByLabel('Широта').inputValue(), '61.25080');
+  assert.equal(await page.getByLabel('Долгота').inputValue(), '73.39470');
+  await click('Назад');
+  await click('Карта');
+  await map.locator('button').first().click();
+  await page.locator('.map-link').waitFor();
+  console.log('Яндекс Карты: проверены метки и координаты с тестовой заменой API');
   await page.goto(pathToFileURL(resolve('frontend/dist/index.html')).href);
   await page.locator('.login').waitFor();
-  assert.ok(await page.evaluate(() => document.styleSheets.length > 0));
+  assert.ok(
+    await page.evaluate(
+      () => document.querySelector('link[rel="stylesheet"][href$=".css"]')?.sheet,
+    ),
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(
+    await page.locator('.login').evaluate((el) => getComputedStyle(el).animationName),
+    'none',
+  );
   await login('Анна Орлова');
   await form();
   await click('Отправить обращение');
