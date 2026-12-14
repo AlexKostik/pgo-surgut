@@ -106,7 +106,7 @@ erDiagram
 
 ```mermaid
 flowchart TD
-    UI[React] --> M[Leaflet или локальная схема]
+    UI[React] --> M[Яндекс Карты, OpenLayers или схема]
     UI -->|HTTP и JSON| API[Express]
     API --> S[Проверка сессии]
     S --> D[Правила обработки]
