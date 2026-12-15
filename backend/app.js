@@ -37,6 +37,16 @@ export function createApp(
     });
   });
   installGate(app, code, sessions);
+  if (code) {
+    for (const [route, file] of [
+      ['slides', 'Presentation'],
+      ['report', 'PGO_Kostin_607-52'],
+    ]) {
+      app.get('/api/' + route, (_, res) =>
+        res.sendFile(file + '.pdf', { root: 'docs', cacheControl: false }),
+      );
+    }
+  }
   app.get('/api/overview', async (_, res) => res.json(await store.overview()));
 
   app.use('/api', (req, res, next) => {

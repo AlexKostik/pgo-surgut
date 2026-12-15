@@ -14,9 +14,9 @@
 
 </div>
 
-**[Открыть демо](https://pgo-surgut-demo.alexokostik.chatgpt.site/) · [Скачать PGO.html](https://github.com/AlexKostik/pgo-surgut/releases/latest/download/PGO.html) · [Защита по минутам](docs/defense.md) · [Облачный запуск](docs/deploy.md)**
+**[Стенд с PostgreSQL](https://pgo-surgut.onrender.com/) · [Демо без кода](https://pgo-surgut-demo.alexokostik.chatgpt.site/) · [Скачать PGO.html](https://github.com/AlexKostik/pgo-surgut/releases/latest/download/PGO.html) · [Защита по минутам](docs/defense.md) · [Облачный запуск](docs/deploy.md)**
 
-В демо нажмите «Показ» и выберите Анну Орлову. Изменения остаются в текущем браузере. Скачивание из Releases доступно участникам приватного репозитория.
+На стенде введите код и откройте «Показ» для доступа к слайдам и отчёту. В демо нажмите «Показ» и выберите Анну Орлову. Изменения остаются в текущем браузере. Скачивание из Releases доступно участникам приватного репозитория.
 
 Два жителя заметили сугроб у одного перехода. Анна ставит метку на карте, Михаил присоединяется к её заявке. Диспетчер отправляет одну бригаду. После уборки оба жителя получают общий фотоотчёт и могут оценить результат.
 

@@ -13,6 +13,7 @@ RUN npm ci --omit=dev
 COPY backend/ backend/
 COPY shared/ shared/
 COPY --from=build /app/frontend/dist frontend/dist
+COPY docs/Presentation.pdf docs/PGO_Kostin_607-52.pdf docs/
 USER node
 ENV HOST=0.0.0.0
 EXPOSE 3100

@@ -8,3 +8,5 @@ docs
 info
 artifacts
 *.zip
+!docs/Presentation.pdf
+!docs/PGO_Kostin_607-52.pdf

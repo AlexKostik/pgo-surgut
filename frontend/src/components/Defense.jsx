@@ -92,9 +92,17 @@ export function Defense({ switchRole, lock }) {
           </a>
         )}
         {status?.protected && (
-          <button className="secondary" onClick={lock}>
-            Закрыть доступ на устройстве
-          </button>
+          <>
+            <a target="_blank" rel="noopener" href="/api/slides">
+              Презентация · PDF
+            </a>
+            <a target="_blank" rel="noopener" href="/api/report">
+              Отчёт · PDF
+            </a>
+            <button className="secondary" onClick={lock}>
+              Закрыть доступ на устройстве
+            </button>
+          </>
         )}
       </dialog>
     </>
