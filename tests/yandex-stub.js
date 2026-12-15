@@ -3,6 +3,9 @@ window.ymaps = {
   ready(callback) {
     callback();
   },
+  async geocode() {
+    return { geoObjects: { get: () => ({ getAddressLine: () => 'Сургут, проспект Ленина, 45' }) } };
+  },
   Map: class {
     constructor(element) {
       this.container = { fitToViewport() {} };

@@ -26,9 +26,13 @@ export function Home({ user, start, busy, logout, error }) {
             </button>
           </nav>
           <div className="inline">
-            <button className="access" disabled={busy} onClick={() => start(user ? 'mine' : 'all')}>
+            <button
+              className="access"
+              disabled={busy}
+              onClick={() => start(user ? 'profile' : 'all')}
+            >
               <Icon name="UserRound" />
-              {name}
+              <span>{name}</span>
             </button>
             {user && (
               <button className="square" aria-label="Выйти" onClick={logout}>

@@ -136,7 +136,11 @@ export function NewReport({ rows, user, send, back, error, busy, category = 'sno
               placeholder="На карте"
               required
               value={draft.lat}
-              onChange={(e) => update({ lat: e.target.value })}
+              onChange={(e) => {
+                version.current++;
+                setHint('Проверьте адрес после изменения координат.');
+                update({ lat: e.target.value });
+              }}
             />
           </label>
           <label>
@@ -149,11 +153,15 @@ export function NewReport({ rows, user, send, back, error, busy, category = 'sno
               placeholder="На карте"
               required
               value={draft.lng}
-              onChange={(e) => update({ lng: e.target.value })}
+              onChange={(e) => {
+                version.current++;
+                setHint('Проверьте адрес после изменения координат.');
+                update({ lng: e.target.value });
+              }}
             />
           </label>
         </div>
-        <small>Нажмите на карту или укажите координаты. Адрес вводится отдельно.</small>
+        <small>Нажмите на карту или укажите координаты. Перед отправкой проверьте адрес.</small>
         {similar.length > 0 && (
           <div className="suggest">
             <strong>Рядом уже сообщали · до {radius} м</strong>

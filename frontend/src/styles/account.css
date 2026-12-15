@@ -128,3 +128,9 @@ button.line-item:hover {
     font-size: 12px;
   }
 }
+.access span {
+  max-width: min(26vw, 175px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

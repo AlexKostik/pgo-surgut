@@ -144,11 +144,46 @@ try {
     await open();
     await page.locator('.result').getByText('Сугроб убран, выход на переход свободен.').waitFor();
     assert.equal(await page.locator('.journal li').count(), 5);
+    await click('5 ★');
+    await button('5 ★').waitFor({ state: 'detached' });
+    if (name === 'Анна Орлова') {
+      await page.getByLabel('Комментарий', { exact: true }).fill('Переход теперь свободен.');
+      await click('Отправить комментарий');
+      await page.getByText('Переход теперь свободен.', { exact: true }).waitFor();
+    }
+    await page.getByText('Переход теперь свободен.', { exact: true }).waitFor();
     assert.ok(
       await page.locator('img[alt="Фото результата"]').evaluate((img) => img.naturalWidth > 0),
     );
     await logout();
   }
+  await click('Войти');
+  await click('Регистрация');
+  await page.getByLabel('Имя', { exact: true }).fill('Иван');
+  await page.getByLabel('Логин', { exact: true }).fill('ivan_test');
+  await page.getByLabel('Пароль', { exact: true }).fill('pass-test1');
+  await click('Создать аккаунт');
+  await click('Личный кабинет');
+  await page.getByLabel('Имя в профиле').fill('Иван Петров');
+  await click('Сохранить имя');
+  await page.getByText('Профиль обновлён').waitFor();
+  await logout();
+  await click('Войти');
+  await click('Мой вход');
+  await page.getByLabel('Логин', { exact: true }).fill('ivan_test');
+  await page.getByLabel('Пароль', { exact: true }).fill('pass-test1');
+  await click('Войти');
+  await page.locator('.profile-link').getByText('Иван Петров').waitFor();
+  await logout();
+  await login('Анна Орлова');
+  await click('Личный кабинет');
+  await page
+    .locator('button.line-item')
+    .filter({ hasText: 'Выполнена · ' + title })
+    .first()
+    .waitFor();
+  await shot('07-profile');
+  await logout();
   console.log('HTTP: обе учётные записи видят отчёт и фото; БД ' + store.dialect);
   await page.setViewportSize({ width: 390, height: 844 });
   await login('Михаил Белов');
@@ -175,6 +210,10 @@ try {
   await map.click({ position: { x: 12, y: 115 } });
   assert.equal(await page.getByLabel('Широта').inputValue(), '61.25080');
   assert.equal(await page.getByLabel('Долгота').inputValue(), '73.39470');
+  assert.equal(
+    await page.locator('input[placeholder="Улица и номер дома"]').inputValue(),
+    'Сургут, проспект Ленина, 45',
+  );
   await click('Назад');
   await click('Карта');
   await map.locator('button').first().click();
@@ -204,6 +243,19 @@ try {
   await click('Присоединиться');
   await page.getByText('Участники · 2').waitFor();
   console.log('Автономный HTML: подача и присоединение прошли');
+  await page.context().setOffline(true);
+  await page.goto(pathToFileURL(resolve('frontend/dist/PGO.html')).href);
+  await page.locator('.home').waitFor();
+  await login('Анна Орлова');
+  await page.locator('.ticket').first().waitFor();
+  assert.equal(
+    await page.evaluate(
+      () =>
+        performance.getEntriesByType('resource').filter((r) => !r.name.startsWith('data:')).length,
+    ),
+    0,
+  );
+  console.log('PGO.html открылся без сети и внешних файлов');
   assert.deepEqual(issues, []);
 } catch (error) {
   console.error(issues, error);
