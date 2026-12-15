@@ -13,7 +13,7 @@
 
 ## Настройки действующего стенда
 
-[Сервис Render](https://dashboard.render.com/web/srv-dcgl22a9lscs73d6fk30) работает в регионе Frankfurt и использует ветку production. [Проверка соединения](https://pgo-surgut.onrender.com/api/health) показывает тип базы, защиту и версию. При восстановлении используйте следующие настройки.
+[Сервис Render](https://pgo-surgut.onrender.com/) работает в регионе Frankfurt и использует ветку production. [Проверка соединения](https://pgo-surgut.onrender.com/api/health) показывает тип базы, защиту и версию. При восстановлении используйте следующие настройки.
 
 1. Установите [Render для GitHub](https://github.com/apps/render/installations/new) и убедитесь, что в [Git Provider](https://dashboard.render.com/web/new) виден AlexKostik/pgo-surgut. Доступ к репозиторию регулирует [интеграция Render](https://render.com/docs/git-provider).
 2. Проверьте, нет ли уже созданного сервиса. Для нового сервиса используйте [render.yaml](../render.yaml) или создайте Web Service из ветки production с Dockerfile в корне. Выберите Frankfurt и Free. Проверка готовности процесса — /healthz.
@@ -23,6 +23,6 @@
 
 ## Как обновить сайт
 
-В VS Code проверьте git status, сохраните изменения и отправьте их на GitHub. После попадания в main дождитесь зелёных заданий verify и publish в [Actions](https://github.com/AlexKostik/pgo-surgut/actions). Сборка включает браузерный тест, PostgreSQL и Docker. [Последний выпуск](https://github.com/AlexKostik/pgo-surgut/releases/latest) доступен с правами на приватный репозиторий. Render отслеживает production. Номер активного коммита в «Показ» должен совпадать с проверенной сборкой. Если выпуск задержался, откройте журнал Actions и Events сервиса. Не меняйте рабочую базу для проверки.
+В VS Code проверьте git status, сохраните изменения и отправьте их на GitHub. После попадания в main дождитесь зелёных заданий verify и publish в [Actions](https://github.com/AlexKostik/pgo-surgut/actions). Сборка включает браузерный тест, PostgreSQL и Docker. [Последний выпуск](https://github.com/AlexKostik/pgo-surgut/releases/latest) включает автономный файл, архив для защиты и презентацию. Render отслеживает production. Номер активного коммита в «Показ» должен совпадать с проверенной сборкой. Если выпуск задержался, откройте журнал Actions и Events сервиса. Не меняйте рабочую базу для проверки.
 
 Публичный резерв в Sites публикуется отдельно. Из новой сборки берутся PGO.html как index.html и PGO.html, sw.js, manifest.webmanifest и значки. В копию не входят сервер, база и секреты. После публикации проверяйте в чистом профиле выбор роли, загрузку примера и открытие без сети.

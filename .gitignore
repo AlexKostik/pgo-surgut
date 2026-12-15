@@ -13,3 +13,11 @@ info/
 .vscode/
 .idea/
 artifacts/
+
+# Локальная точка продолжения и дополнительные кадры браузерных тестов
+/PROGRESS.md
+/docs/screenshots/01-sign-in.png
+/docs/screenshots/05-mobile.png
+/docs/screenshots/09-admin-mobile.png
+/docs/screenshots/11-profile-dark.png
+/docs/screenshots/12-admin-dark.png
