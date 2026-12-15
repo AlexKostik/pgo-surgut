@@ -1,11 +1,12 @@
+import { api, standalone } from '../api.js';
 import React, { useState } from 'react';
 import { bounds, categories, matches, mine, distance, radius } from '../../../shared/model.js';
 import { Icon, ErrorBox } from '../components/UI.jsx';
 import { Photo } from '../components/Photo.jsx';
 import { CityMap } from '../map/CityMap.jsx';
-export function NewReport({ rows, user, send, back, error, busy }) {
+export function NewReport({ rows, user, send, back, error, busy, category = 'snow' }) {
   const [draft, setDraft] = useState({
-    category: 'snow',
+    category,
     title: '',
     description: '',
     address: '',
@@ -13,7 +14,45 @@ export function NewReport({ rows, user, send, back, error, busy }) {
     lng: '',
   });
   const update = (patch) => setDraft((prev) => ({ ...prev, ...patch }));
-  const choose = (p) => update({ lat: p.lat.toFixed(5), lng: p.lng.toFixed(5) });
+  const [hint, setHint] = useState('');
+  const version = React.useRef(0);
+  async function choose(p) {
+    const request = ++version.current;
+    const nearest = rows
+      .map((r) => ({ ...r, meters: distance(r, p) }))
+      .sort((a, b) => a.meters - b.meters)[0];
+    const nearby = nearest?.meters < 100;
+    update({
+      lat: p.lat.toFixed(5),
+      lng: p.lng.toFixed(5),
+      address: nearby ? nearest.address : '',
+    });
+    setHint(nearby ? 'Адрес ближайшей заявки. Проверьте номер дома.' : 'Уточните адрес вручную.');
+    if (standalone || !navigator.onLine || p.scheme) return;
+    let address;
+    let source = 'Яндекс Карты';
+    if (window.ymaps?.geocode) {
+      try {
+        const result = await window.ymaps.geocode([p.lat, p.lng], { results: 1 });
+        address = result.geoObjects.get(0)?.getAddressLine();
+      } catch {
+        // При отказе провайдера сохраняем возможность ввода вручную.
+      }
+    }
+    if (request !== version.current) return;
+    if (!address) {
+      source = '© OpenStreetMap contributors';
+      try {
+        ({ address } = await api('/address', { lat: p.lat, lng: p.lng }));
+      } catch {
+        return;
+      }
+    }
+    if (request === version.current && address && address.length <= 140) {
+      update({ address });
+      setHint(source + '. Проверьте номер дома.');
+    }
+  }
   // Пока координаты вводятся вручную, не передаём карте неполную точку.
   const lat = Number(draft.lat);
   const lng = Number(draft.lng);
@@ -22,6 +61,8 @@ export function NewReport({ rows, user, send, back, error, busy }) {
   const point = inCity ? { category: draft.category, lat, lng } : null;
   const similar = point ? matches(rows, point) : [];
   function example() {
+    version.current++;
+    setHint('');
     update({
       category: 'snow',
       title: 'Переход завален снегом',
@@ -79,8 +120,13 @@ export function NewReport({ rows, user, send, back, error, busy }) {
             maxLength={140}
             value={draft.address}
             placeholder="Улица и номер дома"
-            onChange={(e) => update({ address: e.target.value })}
+            onChange={(e) => {
+              version.current++;
+              setHint('');
+              update({ address: e.target.value });
+            }}
           />
+          <small role="status">{hint}</small>
         </label>
         <label>
           Описание
@@ -106,7 +152,11 @@ export function NewReport({ rows, user, send, back, error, busy }) {
               placeholder="На карте"
               required
               value={draft.lat}
-              onChange={(e) => update({ lat: e.target.value })}
+              onChange={(e) => {
+                version.current++;
+                setHint('Проверьте адрес после изменения координат.');
+                update({ lat: e.target.value });
+              }}
             />
           </label>
           <label>
@@ -119,11 +169,15 @@ export function NewReport({ rows, user, send, back, error, busy }) {
               placeholder="На карте"
               required
               value={draft.lng}
-              onChange={(e) => update({ lng: e.target.value })}
+              onChange={(e) => {
+                version.current++;
+                setHint('Проверьте адрес после изменения координат.');
+                update({ lng: e.target.value });
+              }}
             />
           </label>
         </div>
-        <small>Нажмите на карту или укажите координаты. Адрес вводится отдельно.</small>
+        <small>Нажмите на карту или укажите координаты. На карте улиц координаты могут передаваться сервису поиска адреса. Проверьте номер дома.</small>
         {similar.length > 0 && (
           <div className="suggest">
             <strong>Рядом уже сообщали · до {radius} м</strong>

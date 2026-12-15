@@ -35,7 +35,7 @@ export function YandexMap({ maps, rows, point, choose, open, onFailure }) {
     try {
       const map = new maps.Map(element.current, {
         center: [61.252, 73.4],
-        zoom: 12,
+        zoom: 13,
         controls: ['zoomControl'],
       });
       mapRef.current = map;

@@ -1,7 +1,7 @@
 import { readFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
-import { accounts, applyAction, visible } from '../../shared/model.js';
+import { accounts, applyAction, visible, registration, profileName } from '../../shared/model.js';
 import { seed } from '../../shared/seed.js';
 
 const schema = readFileSync(new URL('migrations/001_initial.sql', import.meta.url), 'utf8');
@@ -105,6 +105,19 @@ export async function openStore(options = {}) {
         r.id,
       ]);
     }
+    for (const [i, f] of (r.feedback || []).entries()) {
+      if (!previous?.feedback?.[i])
+        await query(
+          'INSERT INTO feedback (report_id,seq,actor,created,note,stars,cycle) VALUES (?,?,?,?,?,?,?)',
+          [r.id, i + 1, f.actor, f.created, f.note, f.stars, f.cycle],
+        );
+      else if (previous.feedback[i].note !== f.note)
+        await query('UPDATE feedback SET note=? WHERE report_id=? AND seq=?', [
+          f.note,
+          r.id,
+          i + 1,
+        ]);
+    }
     for (const p of r.participants.slice(previous?.participants.length ?? 0)) {
       await query('INSERT INTO participations (report_id,resident,joined) VALUES (?,?,?)', [
         r.id,
@@ -132,6 +145,12 @@ export async function openStore(options = {}) {
     )) {
       byId.get(report_id).events.push(e);
     }
+    for (const { report_id, seq, ...f } of await query(
+      'SELECT * FROM feedback ORDER BY report_id,seq',
+    )) {
+      const row = byId.get(report_id);
+      (row.feedback ??= []).push(f);
+    }
     return [...byId.values()];
   }
 
@@ -156,6 +175,28 @@ export async function openStore(options = {}) {
   return {
     dialect: db.dialect,
     close: db.close,
+    users: () => transaction(() => query('SELECT login,name,role FROM users ORDER BY login')),
+    register: (data) =>
+      transaction(async () => {
+        const u = registration(data);
+        const result = await query(
+          'INSERT INTO users (login,name,role,password_hash) VALUES (?,?,?,?) ON CONFLICT(login) DO NOTHING' +
+            (db.dialect === 'postgres' ? ' RETURNING login' : ''),
+          [u.login, u.name, u.role, hashPassword(data.password)],
+        );
+        if (
+          (db.dialect === 'sqlite' && !result.changes) ||
+          (db.dialect === 'postgres' && !result.length)
+        )
+          throw Object.assign(Error('Логин занят.'), { status: 409 });
+        return u;
+      }, true),
+    rename: (user, name) =>
+      transaction(async () => {
+        name = profileName(name);
+        await query('UPDATE users SET name=? WHERE login=?', [name, user.login]);
+        return { ...user, name };
+      }, true),
     authenticate(login, password) {
       return transaction(async () => {
         const [row] = await query('SELECT * FROM users WHERE login=?', [login]);

@@ -1,10 +1,20 @@
-import { accounts, applyAction, visible, check } from '../../shared/model.js';
+import {
+  accounts,
+  applyAction,
+  visible,
+  check,
+  registration,
+  profileName,
+} from '../../shared/model.js';
 import { seed } from '../../shared/seed.js';
 
 export const standalone = location.protocol === 'file:';
 let demoUser = null;
+const profiles = accounts.map((u) => ({ ...u }));
+const passwords = new Map();
+
 let memory;
-const key = 'pgo-surgut-v1';
+const key = 'pgo-defense-v2';
 function loadDemo() {
   try {
     const saved = localStorage.getItem(key);
@@ -18,9 +28,20 @@ function loadDemo() {
 // Интерактивный пример по file://. В HTTP-режиме решения всегда принимает сервер.
 function demo(path, data) {
   if (path === '/session') return { user: demoUser };
+  if (path === '/register') {
+    const u = registration(data);
+    check(!profiles.some((x) => x.login === u.login), 'Логин занят.');
+    profiles.push(u);
+    passwords.set(u.login, data.password);
+    demoUser = u;
+    return { user: u };
+  }
   if (path === '/login') {
-    const user = accounts.find((u) => u.login === data.login);
-    check(user && data.password === 'surgut-demo', 'Логин или пароль не подошёл.');
+    const user = profiles.find((u) => u.login === data.login.trim().toLowerCase());
+    check(
+      user && data.password === (passwords.get(user.login) ?? 'surgut-demo'),
+      'Логин или пароль не подошёл.',
+    );
     demoUser = user;
     return { user };
   }
@@ -29,6 +50,15 @@ function demo(path, data) {
     return {};
   }
   check(demoUser, 'Войдите в систему.');
+  if (path === '/profile') {
+    demoUser = { ...demoUser, name: profileName(data.name) };
+    profiles[profiles.findIndex((u) => u.login === demoUser.login)] = demoUser;
+    return { user: demoUser };
+  }
+  if (path === '/users') {
+    check(demoUser.role === 'dispatcher', 'Недостаточно прав.');
+    return profiles.slice();
+  }
   const rows = loadDemo();
   if (!data) return visible(rows, demoUser);
   const [, , id, action] = path.split('/');
@@ -81,4 +111,18 @@ export async function compress(file) {
   } finally {
     URL.revokeObjectURL(image.src);
   }
+}
+
+// Сбрасываем только учебные данные ПГО в текущем браузере.
+export function resetDemo() {
+  if (!standalone || demoUser) return;
+  try {
+    localStorage.removeItem(key);
+    for (const profile of profiles) localStorage.removeItem('seen:' + profile.login);
+  } catch {
+    // Без доступа к хранилищу достаточно очистить данные вкладки.
+  }
+  memory = seed();
+  profiles.splice(0, profiles.length, ...accounts.map((u) => ({ ...u })));
+  passwords.clear();
 }

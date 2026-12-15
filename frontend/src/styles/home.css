@@ -1,0 +1,373 @@
+.home-header {
+  background: #fff;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.home-header .brand {
+  color: var(--ink);
+}
+.home-header .brand b {
+  border-color: #cddced;
+}
+.home-header nav {
+  justify-content: center;
+  gap: clamp(16px, 3vw, 48px);
+}
+.home-header nav a,
+.home-header nav button {
+  font-size: 15px;
+  color: #405774;
+  font-weight: 550;
+  padding: 10px 0;
+  text-decoration: none;
+}
+.home-header nav a:hover,
+.home-header nav button:hover {
+  color: var(--blue);
+}
+.home-header .access,
+.secondary {
+  color: var(--blue);
+  background: #fff;
+  border: 1px solid #c6d9f3;
+  padding: 11px 18px;
+  border-radius: 12px;
+}
+.home-header .access:hover,
+.secondary:hover {
+  background: #f1f7ff;
+}
+.home-header .access {
+  background: #edf4ff;
+  border-color: transparent;
+}
+.home-header .access:hover {
+  background: #dfebff;
+}
+.to-home {
+  justify-self: start;
+}
+.home,
+.home-header .header-inner {
+  max-width: 1512px;
+  padding-inline: clamp(20px, 5vw, 86px);
+}
+.home {
+  padding-top: 30px;
+}
+.panorama {
+  background: #e9f5ff url('../images/surgut.svg') right bottom / auto 100% no-repeat;
+  border-radius: 26px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero-text {
+  padding: clamp(40px, 4vw, 70px);
+  width: 56%;
+}
+.city-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #1553bc;
+  font-weight: 650;
+  font-size: 16px;
+}
+.hero-text h1 {
+  color: #102d53;
+  font-size: clamp(40px, 4.35vw, 66px);
+  letter-spacing: -0.048em;
+  line-height: 1.04;
+  margin: 17px 0 20px;
+}
+.hero-text p {
+  color: #415e7e;
+  font-size: clamp(16px, 1.3vw, 19px);
+  max-width: 450px;
+  line-height: 1.52;
+}
+.home-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 30px;
+}
+.home-actions button {
+  min-height: 51px;
+  padding-inline: 21px;
+  font-size: 16px;
+}
+.home-actions .primary {
+  box-shadow: 0 6px 12px #1b52ab17;
+}
+.home-section {
+  margin-block: clamp(32px, 3.2vw, 52px);
+  scroll-margin-top: 24px;
+}
+.home-section h2 {
+  margin-bottom: 20px;
+  font-size: clamp(23px, 2.1vw, 30px);
+}
+.topics {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+}
+.topics button {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  justify-content: stretch;
+  gap: 20px;
+  padding: 21px 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 6px #20395703;
+  border-radius: 18px;
+  text-align: left;
+  font-size: 16px;
+}
+.topics button > svg {
+  position: absolute;
+  top: 20px;
+  right: 15px;
+  color: #899cb1;
+}
+.topics button:hover {
+  border-color: #9bbdec;
+  color: var(--blue);
+  box-shadow: 0 7px 18px #3351990d;
+}
+.topics .type-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+}
+.topics .type-icon svg {
+  width: 27px;
+  height: 27px;
+}
+.type-icon.other {
+  color: #566a86;
+  background: #eaf0f6;
+}
+.steps {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 42px;
+}
+.steps li {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.steps li > span {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--blue);
+  background: #dfebff;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+.steps h3 {
+  font-size: 18px;
+  margin: 4px 0 6px;
+}
+.steps p {
+  line-height: 1.55;
+  color: #50657d;
+}
+.home footer {
+  border-top: 1px solid var(--line);
+  padding-block: 24px;
+}
+@media (min-width: 1001px) {
+  .panorama {
+    background-size: 69% 100%;
+  }
+}
+@media (max-width: 1180px) {
+  .topics {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .topics button {
+    display: flex;
+    justify-content: start;
+    padding: 17px;
+    gap: 14px;
+  }
+  .topics button > svg {
+    position: static;
+    margin-left: auto;
+  }
+  .home-actions button {
+    font-size: 14px;
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 1000px) {
+  .panorama {
+    background-size: 68% auto;
+  }
+  .hero-text {
+    width: 65%;
+    padding: 32px;
+  }
+  .hero-text p {
+    max-width: 340px;
+  }
+  .home-actions {
+    flex-wrap: wrap;
+  }
+  .home-actions button {
+    min-height: 44px;
+  }
+  .steps {
+    gap: 20px;
+  }
+  .topics button {
+    display: grid;
+  }
+  .topics button > svg {
+    position: absolute;
+  }
+}
+@media (max-width: 760px) {
+  .home,
+  .home-header .header-inner {
+    padding-inline: 16px;
+  }
+  .home {
+    padding-top: 16px;
+  }
+  .home-header .header-inner {
+    min-height: auto;
+  }
+  .home-header nav {
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .home-header nav a,
+  .home-header nav button {
+    font-size: 13px;
+    padding: 4px 0;
+  }
+  .home-header .access {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .home-header .inline {
+    gap: 5px;
+  }
+  .home-header .square {
+    padding: 8px;
+    min-height: 34px;
+  }
+  .panorama {
+    background-image: none;
+    border-radius: 20px;
+  }
+  .panorama::after {
+    content: '';
+    display: block;
+    width: 126%;
+    margin: -18px 0 0 -26%;
+    aspect-ratio: 900/490;
+    background: url('../images/surgut.svg') center/cover;
+    mask-image: linear-gradient(transparent, #000 25%);
+    position: relative;
+    z-index: -1;
+  }
+  .hero-text {
+    width: auto;
+    padding: 25px 22px 0;
+  }
+  .city-name {
+    font-size: 14px;
+  }
+  .hero-text h1 {
+    font-size: clamp(26px, 7.8vw, 42px);
+    margin: 14px 0;
+    letter-spacing: -0.04em;
+  }
+  .hero-text p {
+    font-size: 15px;
+    max-width: 430px;
+  }
+  .home-actions {
+    margin-top: 20px;
+    gap: 9px;
+  }
+  .home-actions button {
+    flex: 1;
+    padding: 10px 7px;
+    min-width: 135px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .home-actions button svg {
+    display: none;
+  }
+  .topics {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .topics button {
+    padding: 15px;
+    font-size: 14px;
+  }
+  .topics .type-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+  .topics .type-icon svg {
+    width: 23px;
+    height: 23px;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  .steps h3 {
+    font-size: 16px;
+  }
+  .steps p {
+    font-size: 14px;
+  }
+  .home-section h2 {
+    margin-bottom: 16px;
+  }
+}
+@media (max-width: 370px) {
+  .topics button {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .home-header nav a,
+  .home-header nav button {
+    font-size: 11px;
+  }
+  .home-header .access {
+    max-width: 106px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-text {
+    animation: appear 190ms ease-out;
+  }
+  .topics button:hover {
+    translate: 0 -2px;
+  }
+  .topics button > svg {
+    transition: translate 150ms ease-out;
+  }
+  .topics button:hover > svg {
+    translate: 3px 0;
+  }
+}

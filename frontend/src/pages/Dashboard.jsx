@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { categories, statuses, late, mine } from '../../../shared/model.js';
 import { Icon, ErrorBox } from '../components/UI.jsx';
 import { Ticket } from '../components/Ticket.jsx';
@@ -16,19 +16,25 @@ export function Dashboard({
   error,
   refresh,
   open,
-  navigate,
+  newReport,
 }) {
-  const [mobileMap, setMobileMap] = useState(false);
+  const [mobileMap, setMobileMap] = useState(page === 'map');
+  const [highlight, setHighlight] = useState(null);
   const resident = user.role === 'resident';
-  const filtered = rows.filter(
-    (r) =>
-      (page !== 'mine' || mine(r, user)) &&
-      (!filters.status || (filters.status === 'late' ? late(r) : r.status === filters.status)) &&
-      (!filters.category || filters.category === r.category) &&
-      [r.title, r.address, r.id, r.description]
-        .join(' ')
-        .toLowerCase()
-        .includes(filters.query.trim().toLowerCase().replace(/^№\s*/, '')),
+  const filtered = useMemo(
+    () =>
+      rows.filter(
+        (r) =>
+          (page !== 'mine' || mine(r, user)) &&
+          (!filters.status ||
+            (filters.status === 'late' ? late(r) : r.status === filters.status)) &&
+          (!filters.category || filters.category === r.category) &&
+          [r.title, r.address, r.id, r.description]
+            .join(' ')
+            .toLowerCase()
+            .includes(filters.query.trim().toLowerCase().replace(/^№\s*/, '')),
+      ),
+    [rows, page, user, filters],
   );
   return (
     <>
@@ -47,7 +53,7 @@ export function Dashboard({
             <Icon name="RefreshCw" />
           </button>
           {resident && (
-            <button className="primary" onClick={() => navigate('new')}>
+            <button className="primary" onClick={newReport}>
               <Icon name="Plus" />
               Подать обращение
             </button>
@@ -56,11 +62,19 @@ export function Dashboard({
       </div>
       <ErrorBox text={error} />
       <div className="mobile-tabs">
-        <button className={!mobileMap ? 'chosen' : ''} onClick={() => setMobileMap(false)}>
-          Список
+        <button
+          aria-pressed={!mobileMap}
+          className={!mobileMap ? 'chosen' : ''}
+          onClick={() => setMobileMap(false)}
+        >
+          <Icon name="List" /> Список
         </button>
-        <button className={mobileMap ? 'chosen' : ''} onClick={() => setMobileMap(true)}>
-          Карта
+        <button
+          aria-pressed={mobileMap}
+          className={mobileMap ? 'chosen' : ''}
+          onClick={() => setMobileMap(true)}
+        >
+          <Icon name="Map" /> Карта
         </button>
       </div>
       <div className={'layout dashboard ' + (mobileMap ? 'mobile-map' : '')}>
@@ -101,23 +115,43 @@ export function Dashboard({
               ))}
             </select>
           </div>
+          {Object.values(filters).some(Boolean) && (
+            <div className="filter-state row">
+              <small role="status">Найдено {filtered.length}</small>
+              <button className="link" onClick={() => setFilters(empty)}>
+                <Icon name="X" size={15} />
+                Сбросить фильтры
+              </button>
+            </div>
+          )}
           <div className="ticket-list">
             {filtered.length ? (
-              filtered.map((r) => <Ticket key={r.id} r={r} open={open} />)
+              filtered.map((r) => (
+                <Ticket
+                  key={r.id}
+                  r={r}
+                  open={open}
+                  highlight={highlight}
+                  setHighlight={setHighlight}
+                />
+              ))
             ) : (
               <div className="empty">
                 <Icon name="Search" size={32} />
                 <h3>Обращений нет</h3>
-                {Object.values(filters).some(Boolean) && (
-                  <button className="link" onClick={() => setFilters(empty)}>
-                    Сбросить фильтры
-                  </button>
-                )}
+                <p>Попробуйте другую категорию или адрес.</p>
               </div>
             )}
           </div>
         </div>
-        <CityMap rows={filtered} open={open} />
+        <CityMap
+          rows={filtered}
+          open={open}
+          highlight={highlight}
+          setHighlight={setHighlight}
+          status={filters.status}
+          onStatus={(status) => setFilters({ ...filters, status })}
+        />
       </div>
     </>
   );

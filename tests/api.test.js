@@ -217,3 +217,54 @@ if (process.env.TEST_DATABASE_URL) {
   test('PostgreSQL: полный путь, переподключение к БД и возврат', () =>
     fullFlow({ url: process.env.TEST_DATABASE_URL, seed: false }));
 }
+
+test('Регистрация, профиль, обсуждение, модерация и повторная оценка', async (t) => {
+  const { app, anna, dispatch, roads, misha, path } = await setup(t);
+  const data = { login: 'Test3', name: 'Иван', role: 'dispatcher', password: 'test-demo-1' };
+  const reg = await request(app, '/register', data);
+  assert.equal(reg.data.user.role, 'resident');
+  assert.equal((await request(app, '/register', data)).status, 409);
+  assert.equal(
+    (await request(app, '/profile', { name: 'Иванов', role: 'worker' }, reg.cookie)).data.user.name,
+    'Иванов',
+  );
+  assert.equal((await request(app, '/login', data)).data.user.name, 'Иванов');
+  assert.equal((await anna('/users')).status, 403);
+  assert.ok((await dispatch('/users')).data.some((u) => u.login === 'test3' && !u.password_hash));
+  assert.equal((await misha(path + 'comment', { note: 'Да' })).status, 403);
+  assert.equal((await anna(path + 'comment', { note: 'Проблема на углу' })).status, 200);
+  assert.equal((await anna(path + 'moderate', { index: 0 })).status, 403);
+  assert.equal((await dispatch(path + 'moderate', { index: 0 })).status, 200);
+  assert.equal((await anna('/reports')).data[0].feedback[0].note, 'Комментарий скрыт модератором');
+  assert.equal((await anna(path + 'rate', { stars: 5 })).status, 409);
+  await dispatch(path + 'assign', assignment);
+  await roads(path + 'start', {});
+  await roads(path + 'finish', { note: 'Всё готово', photo });
+  assert.equal((await anna(path + 'rate', { stars: 6 })).status, 400);
+  assert.equal((await anna(path + 'rate', { stars: 5 })).status, 200);
+  assert.equal((await anna(path + 'rate', { stars: 4 })).status, 409);
+  assert.equal((await anna('/reports')).data[0].feedback[1].stars, 5);
+});
+
+test('Адрес доступен жителю, проверяются границы, кэш и частота запросов', async (t) => {
+  const { addressLookup } = await import('../backend/address.js');
+  const store = await openStore({ file: ':memory:' });
+  t.after(() => store.close());
+  let calls = 0;
+  const lookup = addressLookup('https://example.org/reverse', async (url) => {
+    calls++;
+    assert.equal(url.searchParams.get('lon'), '73.39470');
+    return Response.json({ address: { road: 'проспект Ленина', house_number: '45' } });
+  });
+  const app = createApp(store, lookup);
+  const anna = await signIn(app, 'anna');
+  const roads = await signIn(app, 'roads');
+  assert.equal((await request(app, '/address', sample)).status, 401);
+  assert.equal((await roads('/address', sample)).status, 403);
+  assert.equal((await anna('/address', { ...sample, lat: 0 })).status, 400);
+  for (let i = 0; i < 2; i++)
+    assert.equal((await anna('/address', sample)).data.address, 'проспект Ленина, 45');
+  assert.equal((await anna('/address', { ...sample, lat: 61.25 })).data.address, null);
+  assert.equal(calls, 1);
+  assert.equal(await addressLookup('')(sample), null);
+});

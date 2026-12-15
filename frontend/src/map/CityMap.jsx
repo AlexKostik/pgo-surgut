@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { statuses } from '../../../shared/model.js';
 import { api, standalone } from '../api.js';
+import { Icon } from '../components/UI.jsx';
 import { Scheme } from './Scheme.jsx';
 import { StreetMap } from './StreetMap.jsx';
 import { YandexMap, loadYandex } from './YandexMap.jsx';
@@ -34,7 +35,7 @@ export function CityMap(props) {
   }, [provider]);
 
   function renderMap() {
-    if (scheme) return <Scheme {...props} />;
+    if (scheme) return <Scheme {...props} choose={props.choose && ((p) => props.choose({ ...p, scheme: true }))} />;
     if (provider === 'yandex')
       return <YandexMap {...props} maps={yandex} onFailure={() => setProvider('osm')} />;
     if (provider === 'osm') return <StreetMap {...props} onFailure={() => setProvider('scheme')} />;
@@ -47,23 +48,32 @@ export function CityMap(props) {
 
   return (
     <div className="map-box">
-      {renderMap()}
-      {!standalone && (
-        <button
-          className="switch"
-          type="button"
-          onClick={() => setProvider(scheme ? 'loading' : 'scheme')}
-        >
-          {scheme ? 'Карта улиц' : 'Схема'}
-        </button>
-      )}
+      <div className="map-area">
+        {renderMap()}
+        {!standalone && (
+          <button
+            className="switch"
+            type="button"
+            onClick={() => setProvider(scheme ? 'loading' : 'scheme')}
+          >
+            <Icon name={scheme ? 'Map' : 'SlidersHorizontal'} size={16} />{' '}
+            {scheme ? 'Карта улиц' : 'Схема'}
+          </button>
+        )}
+      </div>
       {!props.choose && (
-        <div className="legend">
+        <div className="legend" role="group" aria-label="Фильтр по статусу на карте">
           {Object.entries(statuses).map(([id, label]) => (
-            <span key={id}>
-              <i className={id} />
+            <button
+              type="button"
+              className={id}
+              key={id}
+              aria-pressed={props.status === id}
+              onClick={() => props.onStatus(props.status === id ? '' : id)}
+            >
+              <i />
               {label}
-            </span>
+            </button>
           ))}
         </div>
       )}

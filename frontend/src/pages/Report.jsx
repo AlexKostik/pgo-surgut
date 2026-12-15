@@ -1,3 +1,4 @@
+import { Feedback } from './Account.jsx';
 import React, { useState } from 'react';
 import { accounts, categories, labels, mine, day } from '../../../shared/model.js';
 import { Icon, TypeIcon, Status, Due, ErrorBox } from '../components/UI.jsx';
@@ -85,7 +86,7 @@ const displayTime = (time) =>
     minute: '2-digit',
   });
 export function Detail({ r, user, send, back, error, busy }) {
-  const last = r.events[r.events.length - 1];
+  const last = r.events.findLast((e) => e.kind === 'done');
   return (
     <div className="layout detail">
       <div className="card fields">
@@ -143,6 +144,7 @@ export function Detail({ r, user, send, back, error, busy }) {
           </div>
         )}
         <ActionForm key={r.id + '-' + r.status} {...{ r, user, send, busy }} />
+        <Feedback key={r.id} {...{ r, user, send, busy }} />
         <ErrorBox text={error} />
       </div>
       <section className="card journal">

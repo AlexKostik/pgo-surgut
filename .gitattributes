@@ -2,3 +2,4 @@ docs/screenshots/** linguist-generated=true
 frontend/src/components/icons.js linguist-vendored=true
 *.png binary
 *.docx binary
+*.pdf binary

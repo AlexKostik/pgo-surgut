@@ -1,6 +1,13 @@
 header {
-  background: var(--ink);
-  color: white;
+  background: white;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+header .brand {
+  color: var(--ink);
+}
+header .brand b {
+  border-color: #cddced;
 }
 .header-inner,
 main {
@@ -26,16 +33,16 @@ nav button,
   border-radius: 10px;
   font-size: 14px;
   font-weight: 500;
-  color: #cad7e7;
+  color: #516782;
 }
 nav button:hover,
 .account button:hover,
 nav button.active {
-  background: #ffffff18;
-  color: white;
+  background: #edf4ff;
+  color: var(--blue);
 }
 nav button.active {
-  box-shadow: inset 0 0 0 1px #ffffff12;
+  font-weight: 650;
 }
 .account {
   text-align: right;
@@ -43,7 +50,7 @@ nav button.active {
   gap: 10px;
 }
 .account small {
-  color: #b4c6de;
+  color: var(--muted);
 }
 .account button {
   padding: 12px;
@@ -104,23 +111,39 @@ main {
   background: #f6f8fb;
 }
 .ticket-list {
+  background: #f6f9fc;
+  padding: 12px;
   overflow-y: auto;
   scrollbar-width: thin;
 }
 .ticket {
   align-items: flex-start;
   width: 100%;
-  padding: 20px 17px;
-  border-bottom: 1px solid #e6ecf2;
+  padding: 15px;
+  border: 1px solid #e0e8f0;
+  background: white;
+  border-radius: 14px;
+  margin-bottom: 10px;
   text-align: left;
   gap: 13px;
 }
+.ticket.highlighted,
 .ticket:hover,
 .ticket:focus-visible {
-  background: #f4f8ff;
+  border-color: #7ba7ea;
+  background: #f1f7ff;
+  box-shadow: inset 3px 0 var(--blue);
 }
 .ticket:last-child {
-  border-bottom: 0;
+  margin-bottom: 0;
+}
+.filter-state {
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.ticket-date {
+  margin-left: auto;
+  font-weight: 450;
 }
 .summary {
   flex: 1;
