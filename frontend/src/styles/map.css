@@ -195,3 +195,13 @@
   box-shadow: none;
   border-bottom: 1px solid var(--line);
 }
+.pin-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: #456788;
+  fill: #456788;
+  stroke-width: 1.5;
+}

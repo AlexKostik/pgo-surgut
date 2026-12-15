@@ -54,6 +54,16 @@ function StreetPattern() {
 }
 
 export function Scheme({ rows, point, choose, open, highlight, setHighlight }) {
+  const container = React.useRef(null);
+  const [size, resize] = React.useState(null);
+  React.useLayoutEffect(() => {
+    const node = container.current;
+    const measure = () => resize({ width: node.clientWidth, height: node.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   const box = { west: 73.339, east: 73.47, south: 61.212, north: 61.287 };
   // При ручном вводе дальних координат расширяем видимую область.
   for (const p of [...rows, point].filter(Boolean)) {
@@ -66,6 +76,28 @@ export function Scheme({ rows, point, choose, open, highlight, setHighlight }) {
     left: ((p.lng - box.west) / (box.east - box.west)) * 100 + '%',
     top: ((box.north - p.lat) / (box.north - box.south)) * 100 + '%',
   });
+  // Подпись сдвигается, а линия указывает на исходную точку.
+  const markers = [];
+  for (const row of rows) {
+    const original = position(row);
+    if (!size || !size.width || !size.height) {
+      markers.push({ row, style: original });
+      continue;
+    }
+    const x = (parseFloat(original.left) * size.width) / 100;
+    const y = (parseFloat(original.top) * size.height) / 100;
+    const left = Math.max(32, Math.min(size.width - 32, x));
+    let top = Math.max(22, Math.min(size.height - 36, y));
+    for (let i = 0; i < Math.ceil(size.height / 40); i++) {
+      const candidate = top + (i % 2 === 0 ? 1 : -1) * Math.ceil(i / 2) * 42;
+      if (candidate < 20 || candidate > size.height - 35) continue;
+      if (markers.every((m) => Math.abs(m.left - left) > 62 || Math.abs(m.top - candidate) > 40)) {
+        top = candidate;
+        break;
+      }
+    }
+    markers.push({ row, left, top, x, y, style: { left, top } });
+  }
   function pick(e) {
     if (!choose) return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -75,9 +107,19 @@ export function Scheme({ rows, point, choose, open, highlight, setHighlight }) {
     });
   }
   return (
-    <div className={'scheme ' + (choose ? 'pick' : '')} onClick={pick}>
+    <div ref={container} className={'scheme ' + (choose ? 'pick' : '')} onClick={pick}>
       <StreetPattern />
-      {rows.map((r) => (
+      <svg className="pin-lines" aria-hidden="true">
+        {markers
+          .filter((m) => m.x != null && (m.y !== m.top || m.x !== m.left))
+          .map((m) => (
+            <g key={m.row.id}>
+              <line x1={m.x} y1={m.y} x2={m.left} y2={m.top} />
+              <circle cx={m.x} cy={m.y} r="3" />
+            </g>
+          ))}
+      </svg>
+      {markers.map(({ row: r, style }) => (
         <button
           type="button"
           className={'pin ' + r.status + (highlight === r.id ? ' highlighted' : '')}
@@ -86,7 +128,7 @@ export function Scheme({ rows, point, choose, open, highlight, setHighlight }) {
           onFocus={() => setHighlight?.(r.id)}
           onBlur={() => setHighlight?.(null)}
           key={r.id}
-          style={position(r)}
+          style={style}
           title={r.title}
           aria-label={'№ ' + r.id + ' ' + r.title}
           onClick={(e) => {

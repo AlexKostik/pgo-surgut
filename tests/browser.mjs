@@ -193,6 +193,8 @@ try {
   await page.locator('.map-box').waitFor();
   await click('Схема');
   await shot('05-mobile-map');
+  for (const pin of await page.locator('.pin').all()) await pin.click({ trial: true });
+
   await click('Сводка');
   await shot('06-summary');
   // Проверяем обмен координатами с имитацией API без реального ключа.
