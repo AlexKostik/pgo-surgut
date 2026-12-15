@@ -268,3 +268,25 @@ test('Адрес доступен жителю, проверяются гран�
   assert.equal(calls, 1);
   assert.equal(await addressLookup('')(sample), null);
 });
+
+test('Публичная сводка обновляется без раскрытия текста, профилей и фото', async (t) => {
+  const { app, dispatch, roads, path, report } = await setup(t);
+  const read = async () => (await request(app, '/overview')).data;
+  const first = await read();
+  assert.equal(first.total, 1);
+  assert.deepEqual(first.latest, [
+    { id: report.id, category: 'snow', status: 'new', date: report.created },
+  ]);
+  assert.deepEqual(first.resolved, []);
+  await dispatch(path + 'assign', assignment);
+  await roads(path + 'start', {});
+  assert.equal((await read()).working, 1);
+  await roads(path + 'finish', { note: 'Проход свободен.', photo });
+  const result = await read();
+  assert.equal(result.completed, 1);
+  assert.equal(result.working, 0);
+  assert.deepEqual(Object.keys(result.resolved[0]).sort(), ['category', 'date', 'id', 'status']);
+  assert.equal(result.resolved[0].id, report.id);
+  await dispatch(path + 'reopen', { note: 'Повторить уборку.', due });
+  assert.deepEqual((await read()).resolved, []);
+});

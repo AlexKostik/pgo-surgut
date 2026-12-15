@@ -1,3 +1,4 @@
+import { Footer, Theme, Failure, Loading } from './components/Portal.jsx';
 import { Admin } from './pages/Admin.jsx';
 import React, { useEffect, useState } from 'react';
 import { roles } from '../../shared/model.js';
@@ -13,6 +14,16 @@ import { Statistics } from './pages/Statistics.jsx';
 import { Account, notices } from './pages/Account.jsx';
 const empty = { query: '', status: '', category: '' };
 export function App() {
+  const [busy, setBusy] = useState(true);
+  return (
+    <>
+      {busy && <Loading />}
+      <Portal busy={busy} setBusy={setBusy} />
+    </>
+  );
+}
+
+function Portal({ busy, setBusy }) {
   const [user, setUser] = useState(null);
   const [rows, setRows] = useState([]);
   const [page, setPage] = useState('home');
@@ -20,10 +31,11 @@ export function App() {
   const [category, setCategory] = useState('snow');
   const [selected, setSelected] = useState(null);
   const [filters, setFilters] = useState(empty);
-  const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
 
+  const [pendingReport, setPendingReport] = useState(null);
+  const [failed, setFailed] = useState(false);
   const [read, setRead] = useState('');
   const notifications = user ? notices(rows, user) : [];
   const latest = notifications[0]?.created || '';
@@ -74,11 +86,19 @@ export function App() {
   }
   // Если посетитель ещё не вошёл, сохраняем его выбор до входа.
   function start(next, topic = 'snow') {
+    setPendingReport(null);
     setCategory(topic);
     setDestination(next);
     navigate(user ? next : 'login');
   }
+  function visit(id) {
+    start('all');
+    if (user) open(id);
+    else setPendingReport(id);
+  }
   function reportError(err) {
+    // Ошибка записи не должна удалять введённый текст и выбранное фото.
+    if (err.status >= 500 && !selected && !['new', 'profile'].includes(page)) setFailed(true);
     if (err.status === 401) {
       setUser(null);
       setRows([]);
@@ -117,6 +137,8 @@ export function App() {
       if (profile.role !== 'resident') navigate('all');
       else navigate(credentials ? destination : 'home');
       await refresh();
+      if (credentials && profile.role === 'resident' && pendingReport) open(pendingReport);
+      setPendingReport(null);
     }
   }
   async function logout() {
@@ -160,8 +182,27 @@ export function App() {
           r.id,
       );
     });
+  if (failed)
+    return (
+      <Failure
+        retry={() => {
+          setFailed(false);
+          run(user ? refresh : () => login());
+        }}
+      />
+    );
   if (page === 'home')
-    return <Home error={error} user={user} start={start} busy={busy} logout={() => run(logout)} />;
+    return (
+      <Home
+        rows={rows}
+        visit={visit}
+        error={error}
+        user={user}
+        start={start}
+        busy={busy}
+        logout={() => run(logout)}
+      />
+    );
   if (!user)
     return (
       <Login
@@ -188,8 +229,7 @@ export function App() {
 
   function showPage() {
     if (current) return <Detail {...props} r={current} />;
-    if (page === 'admin' && user.role === 'dispatcher')
-      return <Admin {...props} open={open} />;
+    if (page === 'admin' && user.role === 'dispatcher') return <Admin {...props} open={open} />;
     if (page === 'profile')
       return (
         <Account
@@ -258,6 +298,7 @@ export function App() {
             ))}
           </nav>
           <div className="account">
+            <Theme />
             <button
               className="profile-link"
               title="Личный кабинет"
@@ -282,12 +323,7 @@ export function App() {
       </header>
       <main>
         {showPage()}
-        <footer>
-          <span>ПГО · Учебный проект СурГУ</span>
-          <span>
-            {standalone ? 'Автономная демонстрация' : 'Демонстрационные данные'} · Сургут, UTC+5
-          </span>
-        </footer>
+        <Footer />
       </main>
       {toast && (
         <div className="toast" role="status">

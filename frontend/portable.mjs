@@ -1,11 +1,17 @@
 // Упаковываем результат Vite в один файл. Приложение и стили остаются общими.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 const path = (name) => new URL('./dist/' + name, import.meta.url);
+// В HTML пути начинаются с assets/, а CSS и JS ссылаются на соседние файлы.
 function inlineImages(text) {
-  return text.replace(
-    /(?:\.\/)?assets\/[\w-]+\.svg/g,
-    (name) => 'data:image/svg+xml;base64,' + readFileSync(path(name)).toString('base64'),
-  );
+  for (const name of readdirSync(path('assets/'))) {
+    if (!/\.(svg|jpg)$/.test(name)) continue;
+    const type = name.endsWith('.jpg') ? 'jpeg' : 'svg+xml';
+    const data = readFileSync(path('assets/' + name)).toString('base64');
+    for (const prefix of ['./assets/', 'assets/', './', '']) {
+      text = text.replaceAll(prefix + name, 'data:image/' + type + ';base64,' + data);
+    }
+  }
+  return text;
 }
 let html = readFileSync(path('index.html'), 'utf8');
 const script = html.match(/<script defer src="([^"]+)"><\/script>/);

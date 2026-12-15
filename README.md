@@ -18,7 +18,13 @@
 
 > Учебный проект СурГУ по основам WEB-инжиниринга. Портал работает с демонстрационными данными и не отправляет обращения в городские службы.
 
-![Главная страница ПГО](docs/screenshots/00-home.png)
+[![Главная страница ПГО](docs/screenshots/cover.png)](docs/screenshots/00-home.png)
+
+<p align="center">
+  <a href="docs/screenshots/00-home.png">Светлая тема</a> ·
+  <a href="docs/screenshots/10-dark.png">Тёмная тема</a> ·
+  <a href="docs/screenshots/00-home-mobile.png">На телефоне</a>
+</p>
 
 ## Запуск
 
@@ -74,6 +80,13 @@ npm start
 
 ## Интерфейс
 
+На главной видны показатели текущей базы, последние обращения и недавно завершённые работы. Гость видит номер, категорию, статус и дату. Войдите как житель, чтобы открыть подробности выбранной заявки.
+
+![Последние обращения и завершённые работы](docs/screenshots/activity.png)
+
+В карточке выполненной заявки с двумя фотографиями откройте «Сравнить до и после». Разделитель можно перемещать мышью, касанием или стрелками клавиатуры. На главной показан отдельный учебный пример с изображениями, созданными с помощью ИИ.
+
+
 | Карта и очередь | Личный кабинет |
 | --- | --- |
 | [![Заявки и карта](docs/screenshots/02-map.png)](docs/screenshots/02-map.png) | [![Уведомления в профиле](docs/screenshots/07-profile.png)](docs/screenshots/07-profile.png) |
@@ -127,7 +140,7 @@ npm start
 | Задача | Файл или папка |
 | --- | --- |
 | Посмотреть шесть экранов без запуска сервера | [docs/design/index.html](docs/design/index.html) и соседние [style.css](docs/design/style.css), [script.js](docs/design/script.js) |
-| Изменить главную страницу | [Home.jsx](frontend/src/pages/Home.jsx), [home.css](frontend/src/styles/home.css) и [рисунки](frontend/src/images/) |
+| Изменить главную страницу | [Home.jsx](frontend/src/pages/Home.jsx), [home.css](frontend/src/styles/home.css), [ленты и FAQ](frontend/src/pages/Activity.jsx), [стили](frontend/src/styles/portal.css) и [рисунки](frontend/src/images/) |
 | Найти точку входа сайта | [frontend/index.html](frontend/index.html) → [main.jsx](frontend/src/main.jsx) → [App.jsx](frontend/src/App.jsx) |
 | Изменить вход, список или карточку | [pages](frontend/src/pages/) → Login, Dashboard или Report |
 | Изменить подачу обращения или сводку | [NewReport.jsx](frontend/src/pages/NewReport.jsx) или [Statistics.jsx](frontend/src/pages/Statistics.jsx) |
@@ -151,7 +164,7 @@ npm ci
 npm test
 ```
 
-Десять проверок выполняются без Docker и сетевого порта. При наличии `TEST_DATABASE_URL` добавляется одиннадцатая проверка на PostgreSQL. Используйте отдельную пустую тестовую базу, поскольку проверка создаёт таблицы и тестовые данные.
+Одиннадцать проверок выполняются без Docker и сетевого порта. При наличии `TEST_DATABASE_URL` добавляется двенадцатая проверка на PostgreSQL. Используйте отдельную пустую тестовую базу, поскольку проверка создаёт таблицы и тестовые данные.
 
 Для браузерной проверки после сборки выполните
 

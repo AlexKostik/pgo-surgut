@@ -2,6 +2,7 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { accounts, applyAction, visible, registration, profileName } from '../../shared/model.js';
+import { overview } from '../../shared/overview.js';
 import { seed } from '../../shared/seed.js';
 
 const schema = readFileSync(new URL('migrations/001_initial.sql', import.meta.url), 'utf8');
@@ -175,6 +176,16 @@ export async function openStore(options = {}) {
   return {
     dialect: db.dialect,
     close: db.close,
+    overview: () =>
+      transaction(async () =>
+        overview(
+          await query(
+            `SELECT r.id, r.category, r.status, r.created,
+        (SELECT MAX(e.created) FROM events e WHERE e.report_id=r.id AND e.kind='done') AS completed
+        FROM reports r`,
+          ),
+        ),
+      ),
     users: () => transaction(() => query('SELECT login,name,role FROM users ORDER BY login')),
     register: (data) =>
       transaction(async () => {

@@ -19,7 +19,25 @@ export function Account({ user, rows, open, save, busy, error }) {
   const reports = user.role === 'resident' ? rows.filter((r) => mine(r, user)) : rows;
   return (
     <section className="cabinet">
-      <h1>Личный кабинет</h1>
+      <div className="cabinet-head">
+        <span className="monogram">
+          {user.name
+            .split(' ')
+            .slice(0, 2)
+            .map((part) => part[0])
+            .join('')}
+        </span>
+        <div>
+          <small>Личный кабинет</small>
+          <h1>{user.name}</h1>
+        </div>
+        <div className="profile-count">
+          <b>{reports.length}</b>Всего обращений
+        </div>
+        <div className="profile-count">
+          <b>{reports.filter((r) => r.status === 'done').length}</b>Выполнено
+        </div>
+      </div>
       <div className="cabinet-grid">
         <div>
           <form
@@ -50,11 +68,13 @@ export function Account({ user, rows, open, save, busy, error }) {
           </form>
         </div>
         <div className="card block">
-          <h2>Уведомления</h2>
+          <h2>
+            Уведомления <span className="badge">{items.length}</span>
+          </h2>
           {!items.length && <p>Здесь появятся изменения статуса ваших обращений.</p>}
           {items.map((e) => (
             <button
-              className="line-item"
+              className={'line-item notice ' + e.kind}
               key={e.id + e.created + e.kind}
               onClick={() => open(e.id)}
             >

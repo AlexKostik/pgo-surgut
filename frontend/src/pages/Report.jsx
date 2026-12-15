@@ -1,3 +1,4 @@
+import { Comparison } from '../components/Portal.jsx';
 import { Feedback } from './Account.jsx';
 import React, { useState } from 'react';
 import { accounts, categories, labels, mine, day } from '../../../shared/model.js';
@@ -141,6 +142,12 @@ export function Detail({ r, user, send, back, error, busy }) {
             <strong>Результат работ</strong>
             <p>{last.note}</p>
             <img className="evidence" src={last.photo} alt="Фото результата" />
+            {r.events[0].photo && (
+              <details>
+                <summary>Сравнить до и после</summary>
+                <Comparison before={r.events[0].photo} after={last.photo} />
+              </details>
+            )}
           </div>
         )}
         <ActionForm key={r.id + '-' + r.status} {...{ r, user, send, busy }} />

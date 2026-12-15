@@ -1,3 +1,4 @@
+import { Theme } from '../components/Portal.jsx';
 import React, { useState } from 'react';
 import { Icon, Brand, ErrorBox } from '../components/UI.jsx';
 import { accounts, roles } from '../../../shared/model.js';
@@ -76,9 +77,12 @@ export function Login({ onLogin, error, busy, back }) {
             onLogin({ login, password, register, name });
           }}
         >
-          <button type="button" className="plain to-home" disabled={busy} onClick={back}>
-            <Icon name="ArrowLeft" /> На главную
-          </button>
+          <div className="row">
+            <button type="button" className="plain to-home" disabled={busy} onClick={back}>
+              <Icon name="ArrowLeft" /> На главную
+            </button>
+            <Theme />
+          </div>
           <div className="demo-label">
             <Icon name="ShieldCheck" />
             Учебный проект СурГУ

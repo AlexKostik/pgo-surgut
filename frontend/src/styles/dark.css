@@ -1,0 +1,136 @@
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  color: #e6effc;
+  background: #0c1625;
+  --surface: #152438;
+  --line: #31455d;
+  --ink: #edf5ff;
+  --blue: #8dbaff;
+  --muted: #abc0d9;
+  --soft: #213958;
+  --green: #64deaf;
+  --red: #ffaaa1;
+}
+[data-theme='dark']
+  :is(
+    header,
+    .login,
+    .card,
+    .ticket,
+    .topics button,
+    .map-box,
+    .switch,
+    .map-credit,
+    .legend,
+    .tiles .ol-zoom,
+    .tiles .ol-zoom button,
+    .square,
+    .chosen,
+    .modes [aria-pressed='true'],
+    input,
+    textarea,
+    select
+  ) {
+  background-color: var(--surface);
+  border-color: var(--line);
+}
+[data-theme='dark'] :is(.ticket-list, .mobile-tabs, .modes, .map-loading, .bar, .search input) {
+  background: #101e30;
+}
+[data-theme='dark']
+  :is(
+    .home-header nav a,
+    nav button,
+    .account button,
+    .square,
+    .description,
+    .steps p,
+    .result p,
+    .photo,
+    .switch,
+    .map-credit
+  ) {
+  color: var(--muted);
+}
+[data-theme='dark'] :is(.primary, .avatar) {
+  background: #215bd0;
+  color: white;
+}
+[data-theme='dark'] .primary:hover {
+  background: #2469ee;
+}
+[data-theme='dark']
+  :is(
+    .secondary,
+    .home-header .access,
+    .suggest,
+    .detail .map-link,
+    .profiles button:hover,
+    .profiles button[aria-pressed='true'],
+    .ticket:hover,
+    .ticket.highlighted,
+    .chart button:hover,
+    .counts button:hover,
+    nav button.active,
+    nav button:hover,
+    .account button:hover,
+    .steps li > span,
+    .switch:hover,
+    .theme:hover
+  ) {
+  background: var(--soft);
+  color: var(--blue);
+  border-color: #3c6290;
+}
+[data-theme='dark'] :is(.journal li:first-child strong, .home-header nav a:hover) {
+  color: var(--blue);
+}
+[data-theme='dark'] .journal li:before {
+  box-shadow: 0 0 0 4px var(--surface);
+}
+[data-theme='dark'] .demo-label,
+[data-theme='dark'] .result {
+  color: var(--green);
+}
+[data-theme='dark'] .result {
+  background: #153937;
+}
+[data-theme='dark'] .error {
+  background: #462831;
+}
+[data-theme='dark'] .type-icon.snow {
+  color: #245fd3;
+}
+[data-theme='dark'] .panorama {
+  background-color: #122e51;
+}
+[data-theme='dark'] .panorama::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #102b4e 36%, #102b4ede 47%, #102b4e30 75%);
+  z-index: -1;
+}
+[data-theme='dark'] .hero-text h1 {
+  color: white;
+}
+[data-theme='dark'] .hero-text p {
+  color: #d7e8ff;
+}
+[data-theme='dark'] .city-name {
+  color: #9dcaff;
+}
+[data-theme='dark'] :is(input, textarea)::placeholder {
+  color: #91a7c3;
+}
+[data-theme='dark'] .streets {
+  filter: invert(0.88) hue-rotate(180deg);
+}
+@media (max-width: 760px) {
+  [data-theme='dark'] .panorama::before {
+    display: none;
+  }
+  [data-theme='dark'] .panorama::after {
+    opacity: 0.8;
+  }
+}
