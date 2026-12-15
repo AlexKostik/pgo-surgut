@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { mine, roles, labels, currentRatings } from '../../../shared/model.js';
-import { api } from '../api.js';
 import { ErrorBox } from '../components/UI.jsx';
 
 export function notices(rows, user) {
@@ -16,15 +15,6 @@ export function notices(rows, user) {
 
 export function Account({ user, rows, open, save, busy, error }) {
   const [name, setName] = useState(user.name);
-  const [users, setUsers] = useState([]);
-  const [failure, setFailure] = useState('');
-  const admin = user.role === 'dispatcher';
-  useEffect(() => {
-    if (admin)
-      api('/users')
-        .then(setUsers)
-        .catch((e) => setFailure(e.message));
-  }, [admin, user]);
   const items = notices(rows, user);
   const reports = user.role === 'resident' ? rows.filter((r) => mine(r, user)) : rows;
   return (
@@ -58,22 +48,6 @@ export function Account({ user, rows, open, save, busy, error }) {
             </button>
             <ErrorBox text={error} />
           </form>
-          {admin && (
-            <section className="card block">
-              <h2>Администрирование</h2>
-              <p>Пользователи · {users.length}</p>
-              <ErrorBox text={failure} />
-              {users.map((u) => (
-                <div className="line-item" key={u.login}>
-                  <b>{u.name}</b>
-                  <small>
-                    @{u.login} · {roles[u.role]}
-                  </small>
-                </div>
-              ))}
-              <p>Для модерации откройте обсуждение в карточке обращения.</p>
-            </section>
-          )}
         </div>
         <div className="card block">
           <h2>Уведомления</h2>

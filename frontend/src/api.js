@@ -112,3 +112,17 @@ export async function compress(file) {
     URL.revokeObjectURL(image.src);
   }
 }
+
+// Сбрасываем только учебные данные ПГО в текущем браузере.
+export function resetDemo() {
+  if (!standalone || demoUser) return;
+  try {
+    localStorage.removeItem(key);
+    for (const profile of profiles) localStorage.removeItem('seen:' + profile.login);
+  } catch {
+    // Без доступа к хранилищу достаточно очистить данные вкладки.
+  }
+  memory = seed();
+  profiles.splice(0, profiles.length, ...accounts.map((u) => ({ ...u })));
+  passwords.clear();
+}

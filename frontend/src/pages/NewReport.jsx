@@ -1,3 +1,4 @@
+import { api, standalone } from '../api.js';
 import React, { useState } from 'react';
 import { bounds, categories, matches, mine, distance, radius } from '../../../shared/model.js';
 import { Icon, ErrorBox } from '../components/UI.jsx';
@@ -27,15 +28,30 @@ export function NewReport({ rows, user, send, back, error, busy, category = 'sno
       address: nearby ? nearest.address : '',
     });
     setHint(nearby ? 'Адрес ближайшей заявки. Проверьте номер дома.' : 'Уточните адрес вручную.');
-    if (!window.ymaps?.geocode) return;
-    try {
-      const result = await window.ymaps.geocode([p.lat, p.lng], { results: 1 });
-      const address = result.geoObjects.get(0)?.getAddressLine();
-      if (request === version.current && address) {
-        update({ address });
-        setHint('Адрес по Яндекс Картам. Проверьте номер дома.');
+    if (standalone || !navigator.onLine || p.scheme) return;
+    let address;
+    let source = 'Яндекс Карты';
+    if (window.ymaps?.geocode) {
+      try {
+        const result = await window.ymaps.geocode([p.lat, p.lng], { results: 1 });
+        address = result.geoObjects.get(0)?.getAddressLine();
+      } catch {
+        // При отказе провайдера сохраняем возможность ввода вручную.
       }
-    } catch {}
+    }
+    if (request !== version.current) return;
+    if (!address) {
+      source = '© OpenStreetMap contributors';
+      try {
+        ({ address } = await api('/address', { lat: p.lat, lng: p.lng }));
+      } catch {
+        return;
+      }
+    }
+    if (request === version.current && address && address.length <= 140) {
+      update({ address });
+      setHint(source + '. Проверьте номер дома.');
+    }
   }
   // Пока координаты вводятся вручную, не передаём карте неполную точку.
   const lat = Number(draft.lat);
@@ -110,7 +126,7 @@ export function NewReport({ rows, user, send, back, error, busy, category = 'sno
               update({ address: e.target.value });
             }}
           />
-          <small>{hint}</small>
+          <small role="status">{hint}</small>
         </label>
         <label>
           Описание
@@ -161,7 +177,7 @@ export function NewReport({ rows, user, send, back, error, busy, category = 'sno
             />
           </label>
         </div>
-        <small>Нажмите на карту или укажите координаты. Перед отправкой проверьте адрес.</small>
+        <small>Нажмите на карту или укажите координаты. На карте улиц координаты могут передаваться сервису поиска адреса. Проверьте номер дома.</small>
         {similar.length > 0 && (
           <div className="suggest">
             <strong>Рядом уже сообщали · до {radius} м</strong>

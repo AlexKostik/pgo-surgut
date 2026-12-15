@@ -1,3 +1,4 @@
+import { addressLookup } from './address.js';
 import express from 'express';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -5,7 +6,7 @@ import { check } from '../shared/model.js';
 
 const ttl = 8 * 3600;
 const cookie = 'pgo_sid';
-export function createApp(store) {
+export function createApp(store, lookup = addressLookup(process.env.REVERSE_URL)) {
   const app = express();
   const sessions = new Map();
   app.disable('x-powered-by');
@@ -63,6 +64,10 @@ export function createApp(store) {
   app.get('/api/users', async (req, res) => {
     check(req.user.role === 'dispatcher', 'Недостаточно прав.', 403);
     res.json(await store.users());
+  });
+  app.post('/api/address', async (req, res) => {
+    check(req.user.role === 'resident', 'Недостаточно прав.', 403);
+    res.json({ address: await lookup(req.body ?? {}) });
   });
   app.get('/api/config', (_, res) => res.json({ yandexKey: process.env.YANDEX_MAPS_KEY || '' }));
   app.get('/api/reports', async (req, res) => res.json(await store.reports(req.user)));

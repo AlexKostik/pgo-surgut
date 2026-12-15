@@ -14,6 +14,10 @@ flowchart LR
     W([Исполнитель]) --> P[Начать работу]
     W --> F[Приложить фото и отчёт]
     F --> V
+    R --> L[Изменить профиль и открыть уведомления]
+    V --> K[Оценить результат]
+    R --> T[Оставить комментарий]
+    D --> M[Проверить обсуждения и просрочки]
 ```
 
 ## Изменение статуса
@@ -66,6 +70,17 @@ erDiagram
     reports ||--o{ participations : "объединяет"
     reports ||--|{ events : "содержит"
     users ||--o{ events : "совершает"
+    users ||--o{ feedback : "оставляет"
+    reports ||--o{ feedback : "собирает"
+    feedback {
+        int report_id PK,FK
+        int seq PK
+        text actor FK
+        text note
+        int stars
+        int cycle
+        text created
+    }
     users {
         text login PK
         text name
@@ -108,6 +123,7 @@ erDiagram
 flowchart TD
     UI[React] --> M[Яндекс Карты, OpenLayers или схема]
     UI -->|HTTP и JSON| API[Express]
+    API --> G[Поиск адреса при наличии REVERSE_URL]
     API --> S[Проверка сессии]
     S --> D[Правила обработки]
     D --> T[Транзакция]

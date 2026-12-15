@@ -35,7 +35,7 @@ export function CityMap(props) {
   }, [provider]);
 
   function renderMap() {
-    if (scheme) return <Scheme {...props} />;
+    if (scheme) return <Scheme {...props} choose={props.choose && ((p) => props.choose({ ...p, scheme: true }))} />;
     if (provider === 'yandex')
       return <YandexMap {...props} maps={yandex} onFailure={() => setProvider('osm')} />;
     if (provider === 'osm') return <StreetMap {...props} onFailure={() => setProvider('scheme')} />;

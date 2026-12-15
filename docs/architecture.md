@@ -23,6 +23,7 @@ Express получает запрос и определяет пользоват
 | POST /api/login | Все | login, password |
 | GET /api/session | Все | Текущий пользователь или null |
 | POST /api/logout | Все | Пустой объект, удаление сеанса |
+| POST /api/address | Житель | lat и lng в границах города. Ответ содержит address или null при отсутствии подсказки |
 | GET /api/config | Вошедшие | Браузерный ключ Яндекс Карт или пустая строка |
 | GET /api/reports | Вошедшие | Список с участниками и журналом. Для бригады только её задания |
 | POST /api/reports | Житель | title, category, address, description, lat, lng, необязательное photo |

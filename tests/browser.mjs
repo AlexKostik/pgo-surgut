@@ -184,6 +184,20 @@ try {
     .waitFor();
   await shot('07-profile');
   await logout();
+  await login('Ольга Соколова');
+  await click('Управление');
+  const search = page.getByLabel('Поиск пользователей');
+  await search.fill('ivan_test');
+  await page.getByText('Иван Петров', { exact: true }).waitFor();
+  await search.fill('');
+  await button('Скрыть комментарий').waitFor();
+  await shot('08-admin');
+  await page.setViewportSize({ width: 360, height: 800 });
+  await shot('09-admin-mobile');
+  page.once('dialog', (dialog) => dialog.accept());
+  await click('Скрыть комментарий');
+  await page.getByText('Нет открытых комментариев.').waitFor();
+  await logout();
   console.log('HTTP: обе учётные записи видят отчёт и фото; БД ' + store.dialect);
   await page.setViewportSize({ width: 390, height: 844 });
   await login('Михаил Белов');
@@ -248,6 +262,8 @@ try {
   await page.context().setOffline(true);
   await page.goto(pathToFileURL(resolve('frontend/dist/PGO.html')).href);
   await page.locator('.home').waitFor();
+  page.once('dialog', (dialog) => dialog.accept());
+  await click('Начать показ заново');
   await login('Анна Орлова');
   await page.locator('.ticket').first().waitFor();
   assert.equal(
@@ -257,7 +273,33 @@ try {
     ),
     0,
   );
-  console.log('PGO.html открылся без сети и внешних файлов');
+  await form();
+  await click('Отправить обращение');
+  await logout();
+  await login('Михаил Белов');
+  await form();
+  await click('Присоединиться');
+  await logout();
+  await login('Ольга Соколова');
+  await open();
+  await click('Назначить исполнителя');
+  await page.locator('.status.assigned').waitFor();
+  await logout();
+  await login('Дорожная бригада');
+  await open();
+  await click('Взять в работу');
+  await page.getByLabel('Что сделано').fill('Проход свободен.');
+  await page.locator('input[type=file]').setInputFiles('docs/screenshots/02-map.png');
+  await click('Завершить работу');
+  await page.locator('.status.done').waitFor();
+  await logout();
+  await login('Михаил Белов');
+  await click('Мои обращения');
+  await open();
+  await page.locator('.result').getByText('Проход свободен.').waitFor();
+  await click('5 ★');
+  await page.getByText('5 из 5', { exact: false }).first().waitFor();
+  console.log('PGO.html без сети: от подачи до оценки');
   assert.deepEqual(issues, []);
 } catch (error) {
   console.error(issues, error);

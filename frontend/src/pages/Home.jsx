@@ -1,3 +1,4 @@
+import { standalone, resetDemo } from '../api.js';
 import React from 'react';
 import { categories } from '../../../shared/model.js';
 import { Brand, Icon, TypeIcon, ErrorBox } from '../components/UI.jsx';
@@ -98,6 +99,14 @@ export function Home({ user, start, busy, logout, error }) {
             ))}
           </ol>
         </section>
+        {standalone && !user && (
+          <button className="link" onClick={() => {
+            if (confirm('Удалить локальные учебные обращения, изменения профилей и оценки ПГО в этом браузере?')) {
+              resetDemo();
+              start('all');
+            }
+          }}>Начать показ заново</button>
+        )}
         <footer>
           <span>ПГО · Учебный проект СурГУ</span>
           <span>Обращения не передаются в городские службы.</span>

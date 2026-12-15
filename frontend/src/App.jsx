@@ -1,3 +1,4 @@
+import { Admin } from './pages/Admin.jsx';
 import React, { useEffect, useState } from 'react';
 import { roles } from '../../shared/model.js';
 import { api, standalone } from './api.js';
@@ -48,12 +49,12 @@ export function App() {
     };
   }, [user, busy]);
   useEffect(() => {
-    if (page !== 'profile' || !user || !latest) return;
+    if (page !== 'profile' || selected || !user || !latest) return;
     setRead(latest);
     try {
       localStorage.setItem('seen:' + user.login, latest);
     } catch {}
-  }, [page, user, latest]);
+  }, [page, selected, user, latest]);
   const resident = user?.role === 'resident';
   const allTitle = resident
     ? 'Все обращения'
@@ -174,6 +175,7 @@ export function App() {
     ['all', allTitle, 'List'],
     ...(resident ? [['mine', 'Мои обращения', 'UserRound']] : []),
     ['stats', 'Сводка', 'ChartNoAxesColumn'],
+    ...(user.role === 'dispatcher' ? [['admin', 'Управление', 'UserRound']] : []),
   ];
   const props = {
     user,
@@ -186,6 +188,8 @@ export function App() {
 
   function showPage() {
     if (current) return <Detail {...props} r={current} />;
+    if (page === 'admin' && user.role === 'dispatcher')
+      return <Admin {...props} open={open} />;
     if (page === 'profile')
       return (
         <Account
