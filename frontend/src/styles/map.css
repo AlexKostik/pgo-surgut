@@ -176,3 +176,22 @@
   background: #e8eff4;
   color: var(--muted);
 }
+.map-box {
+  display: flex;
+  flex-direction: column;
+}
+.map-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  isolation: isolate;
+}
+.map-box .legend {
+  position: static;
+  order: -1;
+  max-width: 100%;
+  border-radius: 0;
+  justify-content: center;
+  box-shadow: none;
+  border-bottom: 1px solid var(--line);
+}

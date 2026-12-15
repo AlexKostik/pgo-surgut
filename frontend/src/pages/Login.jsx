@@ -47,6 +47,9 @@ function CityArt() {
   );
 }
 export function Login({ onLogin, error, busy, back }) {
+  const [mode, setMode] = useState('Демо');
+  const [name, setName] = useState('');
+  const register = mode === 'Регистрация';
   const [login, setLogin] = useState('anna');
   const [password, setPassword] = useState('surgut-demo');
   return (
@@ -70,7 +73,7 @@ export function Login({ onLogin, error, busy, back }) {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            onLogin({ login, password });
+            onLogin({ login, password, register, name });
           }}
         >
           <button type="button" className="plain to-home" disabled={busy} onClick={back}>
@@ -81,50 +84,106 @@ export function Login({ onLogin, error, busy, back }) {
             Учебный проект СурГУ
           </div>
           <h2>Вход в портал</h2>
-          <p>Выберите участника для демонстрации.</p>
-          <div className="profiles">
-            {accounts.map((u) => (
+          <div className="modes">
+            {['Демо', 'Мой вход', 'Регистрация'].map((m) => (
               <button
+                key={m}
                 type="button"
-                aria-pressed={login === u.login}
-                key={u.login}
-                onClick={() => setLogin(u.login)}
+                aria-pressed={m === mode}
+                onClick={() => {
+                  setMode(m);
+                  setLogin(m === 'Демо' ? 'anna' : '');
+                  setPassword(m === 'Демо' ? 'surgut-demo' : '');
+                }}
               >
-                <span className="avatar">
-                  <Icon
-                    name={
-                      { resident: 'UserRound', dispatcher: 'ClipboardList', worker: 'HardHat' }[
-                        u.role
-                      ]
-                    }
-                  />
-                </span>
-                <span>
-                  <strong>{u.name}</strong>
-                  <small>{roles[u.role]}</small>
-                </span>
-                {u.login === login && <Icon name="CircleCheck" size={21} />}
+                {m}
               </button>
             ))}
           </div>
+          {mode === 'Демо' ? (
+            <>
+              <div className="profiles">
+                {accounts.map((u) => (
+                  <button
+                    type="button"
+                    aria-pressed={login === u.login}
+                    key={u.login}
+                    onClick={() => setLogin(u.login)}
+                  >
+                    <span className="avatar">
+                      <Icon
+                        name={
+                          { resident: 'UserRound', dispatcher: 'ClipboardList', worker: 'HardHat' }[
+                            u.role
+                          ]
+                        }
+                      />
+                    </span>
+                    <span>
+                      <strong>{u.name}</strong>
+                      <small>{roles[u.role]}</small>
+                    </span>
+                    {u.login === login && <Icon name="CircleCheck" size={21} />}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              {register && (
+                <label>
+                  Имя
+                  <input
+                    value={name}
+                    required
+                    minLength={2}
+                    maxLength={45}
+                    autoComplete="name"
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                </label>
+              )}
+              <label>
+                Логин
+                <input
+                  required
+                  maxLength={28}
+                  autoComplete="username"
+                  value={login}
+                  onChange={(e) => setLogin(e.target.value)}
+                  placeholder="Латинские буквы, цифры и _"
+                />
+              </label>
+              {register && (
+                <small>
+                  Регистрация жителя. Минимум 8 символов в пароле.{' '}
+                  {standalone
+                    ? 'Учебный профиль доступен до обновления страницы. Используйте вымышленные данные.'
+                    : ''}
+                </small>
+              )}
+            </>
+          )}
           <label>
             Пароль
             <input
               required
               type="password"
-              autoComplete="current-password"
+              autoComplete={register ? 'new-password' : 'current-password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </label>
           <ErrorBox text={error} />
           <button className="primary full" disabled={busy}>
-            Войти <Icon name="ArrowRight" />
+            {register ? 'Создать аккаунт' : 'Войти'} <Icon name="ArrowRight" />
           </button>
           <small>
             {standalone
               ? 'Автономная демонстрация. Изменения хранятся в этом браузере.'
-              : 'Пароль для демонстрации уже введён.'}{' '}
+              : mode === 'Демо'
+                ? 'Пароль для демонстрации уже введён.'
+                : ''}{' '}
             Заявки не передаются в городские службы.
           </small>
         </form>

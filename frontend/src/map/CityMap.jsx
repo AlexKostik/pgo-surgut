@@ -48,17 +48,19 @@ export function CityMap(props) {
 
   return (
     <div className="map-box">
-      {renderMap()}
-      {!standalone && (
-        <button
-          className="switch"
-          type="button"
-          onClick={() => setProvider(scheme ? 'loading' : 'scheme')}
-        >
-          <Icon name={scheme ? 'Map' : 'SlidersHorizontal'} size={16} />{' '}
-          {scheme ? 'Карта улиц' : 'Схема'}
-        </button>
-      )}
+      <div className="map-area">
+        {renderMap()}
+        {!standalone && (
+          <button
+            className="switch"
+            type="button"
+            onClick={() => setProvider(scheme ? 'loading' : 'scheme')}
+          >
+            <Icon name={scheme ? 'Map' : 'SlidersHorizontal'} size={16} />{' '}
+            {scheme ? 'Карта улиц' : 'Схема'}
+          </button>
+        )}
+      </div>
       {!props.choose && (
         <div className="legend" role="group" aria-label="Фильтр по статусу на карте">
           {Object.entries(statuses).map(([id, label]) => (

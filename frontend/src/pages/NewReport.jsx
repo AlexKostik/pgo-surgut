@@ -13,7 +13,30 @@ export function NewReport({ rows, user, send, back, error, busy, category = 'sno
     lng: '',
   });
   const update = (patch) => setDraft((prev) => ({ ...prev, ...patch }));
-  const choose = (p) => update({ lat: p.lat.toFixed(5), lng: p.lng.toFixed(5) });
+  const [hint, setHint] = useState('');
+  const version = React.useRef(0);
+  async function choose(p) {
+    const request = ++version.current;
+    const nearest = rows
+      .map((r) => ({ ...r, meters: distance(r, p) }))
+      .sort((a, b) => a.meters - b.meters)[0];
+    const nearby = nearest?.meters < 100;
+    update({
+      lat: p.lat.toFixed(5),
+      lng: p.lng.toFixed(5),
+      address: nearby ? nearest.address : '',
+    });
+    setHint(nearby ? 'Адрес ближайшей заявки. Проверьте номер дома.' : 'Уточните адрес вручную.');
+    if (!window.ymaps?.geocode) return;
+    try {
+      const result = await window.ymaps.geocode([p.lat, p.lng], { results: 1 });
+      const address = result.geoObjects.get(0)?.getAddressLine();
+      if (request === version.current && address) {
+        update({ address });
+        setHint('Адрес по Яндекс Картам. Проверьте номер дома.');
+      }
+    } catch {}
+  }
   // Пока координаты вводятся вручную, не передаём карте неполную точку.
   const lat = Number(draft.lat);
   const lng = Number(draft.lng);
@@ -22,6 +45,8 @@ export function NewReport({ rows, user, send, back, error, busy, category = 'sno
   const point = inCity ? { category: draft.category, lat, lng } : null;
   const similar = point ? matches(rows, point) : [];
   function example() {
+    version.current++;
+    setHint('');
     update({
       category: 'snow',
       title: 'Переход завален снегом',
@@ -79,8 +104,13 @@ export function NewReport({ rows, user, send, back, error, busy, category = 'sno
             maxLength={140}
             value={draft.address}
             placeholder="Улица и номер дома"
-            onChange={(e) => update({ address: e.target.value })}
+            onChange={(e) => {
+              version.current++;
+              setHint('');
+              update({ address: e.target.value });
+            }}
           />
+          <small>{hint}</small>
         </label>
         <label>
           Описание

@@ -125,6 +125,44 @@ export function applyAction(list, user, action, data = {}, now = Date.now()) {
   const requireStatus = (status) =>
     check(r.status === status, 'Статус изменился. Обновите список.', 409);
   switch (action) {
+    case 'moderate': {
+      requireRole('dispatcher');
+      const entry = r.feedback?.[data.index];
+      check(Number.isInteger(data.index) && entry && !entry.stars, 'Выберите комментарий.');
+      r.feedback = r.feedback.map((f) =>
+        f === entry ? { ...f, note: 'Комментарий скрыт модератором' } : f,
+      );
+      break;
+    }
+    case 'comment':
+    case 'rate': {
+      check(
+        user.role === 'dispatcher' || mine(r, user) || r.worker === actor,
+        'Обсуждать могут только участники и сотрудники.',
+        403,
+      );
+      const rating = action === 'rate';
+      if (rating) {
+        requireRole('resident');
+        requireStatus('done');
+        check(
+          Number.isInteger(data.stars) && data.stars >= 1 && data.stars <= 5,
+          'Оцените работу от 1 до 5.',
+        );
+        check(!currentRatings(r).some((f) => f.actor === actor), 'Вы уже оценили эту работу.', 409);
+      }
+      r.feedback = [
+        ...(r.feedback || []),
+        {
+          actor,
+          created,
+          cycle: r.events.length,
+          stars: rating ? data.stars : null,
+          note: rating ? 'Оценка результата' : field(data.note, 'Сообщение', 1, 500),
+        },
+      ];
+      break;
+    }
     case 'join':
       requireRole('resident');
       check(r.status !== 'done', 'Работы уже завершены.', 409);
@@ -180,4 +218,27 @@ export function applyAction(list, user, action, data = {}, now = Date.now()) {
       check(false, 'Неизвестная операция.', 404);
   }
   return r;
+}
+
+export function profileName(name) {
+  return field(name, 'Имя', 2, 45);
+}
+export function registration(data) {
+  const login = field(data?.login, 'Имя пользователя', 3, 28).toLowerCase();
+  check(
+    /^[a-z][a-z0-9_]*$/.test(login),
+    'Начните с латинской буквы. Допускаются цифры и подчёркивание.',
+  );
+  check(
+    typeof data.password === 'string' &&
+      data.password.trim().length >= 8 &&
+      data.password.length <= 128,
+    'Пароль должен содержать от 8 до 128 символов.',
+  );
+  return { name: profileName(data.name), login, role: 'resident' };
+}
+export function currentRatings(r) {
+  return (r.feedback || []).filter(
+    (f) => f.stars && r.status === 'done' && f.cycle === r.events.length,
+  );
 }

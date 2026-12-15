@@ -1,3 +1,4 @@
+import { Indicators } from './Account.jsx';
 import React from 'react';
 import { late, categories, statuses } from '../../../shared/model.js';
 export function Statistics({ rows, filter }) {
@@ -16,6 +17,7 @@ export function Statistics({ rows, filter }) {
           </button>
         ))}
       </div>
+      <Indicators rows={rows} />
       <div className="card chart">
         <h2>По категориям</h2>
         <p>Всего работ · {rows.length}</p>

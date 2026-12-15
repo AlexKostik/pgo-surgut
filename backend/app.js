@@ -28,13 +28,16 @@ export function createApp(store) {
     req.user = sessions.get(req.sid)?.user;
     next();
   });
-  app.post('/api/login', async (req, res) => {
+  app.post(['/api/login', '/api/register'], async (req, res) => {
     const { login, password } = req.body ?? {};
     check(
       typeof login === 'string' && typeof password === 'string' && password.length <= 128,
       'Введите логин и пароль.',
     );
-    const user = await store.authenticate(login, password);
+    const user =
+      req.path === '/api/register'
+        ? await store.register(req.body)
+        : await store.authenticate(login.trim().toLowerCase(), password);
     check(user, 'Логин или пароль не подошёл.', 401);
     sessions.delete(req.sid);
     const sid = randomBytes(32).toString('hex');
@@ -51,6 +54,15 @@ export function createApp(store) {
   app.use('/api', (req, res, next) => {
     check(req.user, 'Войдите в систему.', 401);
     next();
+  });
+  app.post('/api/profile', async (req, res) => {
+    const user = await store.rename(req.user, req.body?.name);
+    for (const s of sessions.values()) if (s.user.login === user.login) s.user = user;
+    res.json({ user });
+  });
+  app.get('/api/users', async (req, res) => {
+    check(req.user.role === 'dispatcher', 'Недостаточно прав.', 403);
+    res.json(await store.users());
   });
   app.get('/api/config', (_, res) => res.json({ yandexKey: process.env.YANDEX_MAPS_KEY || '' }));
   app.get('/api/reports', async (req, res) => res.json(await store.reports(req.user)));

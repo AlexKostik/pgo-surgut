@@ -282,3 +282,6 @@
     flex: 1;
   }
 }
+.mobile-map.dashboard > .map-box {
+  display: flex;
+}

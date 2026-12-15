@@ -38,3 +38,14 @@ CREATE TABLE IF NOT EXISTS events (
   CHECK (kind <> 'done' OR photo IS NOT NULL)
 );
 CREATE INDEX IF NOT EXISTS reports_worker_status ON reports(worker,status);
+
+CREATE TABLE IF NOT EXISTS feedback (
+  report_id INTEGER NOT NULL REFERENCES reports(id),
+  seq INTEGER NOT NULL,
+  actor TEXT NOT NULL REFERENCES users(login),
+  created TEXT NOT NULL,
+  note TEXT NOT NULL,
+  stars INTEGER CHECK (stars BETWEEN 1 AND 5),
+  cycle INTEGER NOT NULL,
+  PRIMARY KEY (report_id,seq)
+);
