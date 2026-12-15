@@ -14,7 +14,7 @@ const steps = [
   ],
 ];
 
-export function Home({ user, rows, visit, start, busy, logout, error }) {
+export function Home({ defense, user, rows, visit, start, busy, logout, error }) {
   const [data, retry] = useActivity(user, rows);
   const name = user?.name || 'Войти';
   return (
@@ -32,6 +32,7 @@ export function Home({ user, rows, visit, start, busy, logout, error }) {
             </button>
           </nav>
           <div className="inline">
+            {defense}
             <Theme />
             <button
               className="access"

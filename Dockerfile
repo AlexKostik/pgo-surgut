@@ -4,7 +4,7 @@ COPY frontend/package*.json frontend/
 RUN npm --prefix frontend ci --no-audit --no-fund
 COPY shared/ shared/
 COPY frontend/ frontend/
-RUN npm --prefix frontend run build
+RUN npm --prefix frontend run build && node frontend/portable.mjs
 
 FROM node:22-bookworm-slim
 WORKDIR /app

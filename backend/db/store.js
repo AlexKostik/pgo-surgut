@@ -3,7 +3,7 @@ import { dirname } from 'node:path';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { accounts, applyAction, visible, registration, profileName } from '../../shared/model.js';
 import { overview } from '../../shared/overview.js';
-import { seed } from '../../shared/seed.js';
+import { seed, historySamples } from '../../shared/seed.js';
 
 const schema = readFileSync(new URL('migrations/001_initial.sql', import.meta.url), 'utf8');
 function hashPassword(password) {
@@ -14,8 +14,13 @@ function hashPassword(password) {
 async function connection(options) {
   if (options.url || options.usePg) {
     const { default: pg } = await import('pg');
-    const client = new pg.Client(options.url ? { connectionString: options.url } : {});
-    await client.connect();
+    const pool = new pg.Pool({
+      connectionString: options.url,
+      max: 1,
+      connectionTimeoutMillis: 15000,
+    });
+    pool.on('error', () => console.warn('Соединение с PostgreSQL закрыто.'));
+    let client = pool;
     return {
       dialect: 'postgres',
       async query(sql, params = []) {
@@ -27,7 +32,15 @@ async function connection(options) {
         return result.rows;
       },
       exec: (sql) => client.query(sql),
-      close: () => client.end(),
+      async acquire() {
+        client = await pool.connect();
+      },
+      release(error) {
+        const current = client;
+        client = pool;
+        current.release(error);
+      },
+      close: () => pool.end(),
     };
   }
   const { DatabaseSync } = await import('node:sqlite');
@@ -54,25 +67,30 @@ export async function openStore(options = {}) {
   let tail = Promise.resolve();
   function transaction(work, write = false) {
     const job = tail.then(async () => {
-      await exec(
-        db.dialect === 'postgres'
-          ? write
-            ? 'BEGIN'
-            : 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY'
-          : write
-            ? 'BEGIN IMMEDIATE'
-            : 'BEGIN',
-      );
+      await db.acquire?.();
       try {
-        if (write && db.dialect === 'postgres') {
-          await exec('LOCK TABLE reports IN SHARE ROW EXCLUSIVE MODE');
+        await exec(
+          db.dialect === 'postgres'
+            ? write
+              ? 'BEGIN'
+              : 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY'
+            : write
+              ? 'BEGIN IMMEDIATE'
+              : 'BEGIN',
+        );
+        try {
+          if (write && db.dialect === 'postgres') {
+            await exec('LOCK TABLE reports IN SHARE ROW EXCLUSIVE MODE');
+          }
+          const value = await work();
+          await exec('COMMIT');
+          return value;
+        } catch (error) {
+          await exec('ROLLBACK');
+          throw error;
         }
-        const value = await work();
-        await exec('COMMIT');
-        return value;
-      } catch (error) {
-        await exec('ROLLBACK');
-        throw error;
+      } finally {
+        db.release?.();
       }
     });
     tail = job.catch(() => {});
@@ -167,7 +185,8 @@ export async function openStore(options = {}) {
           hashPassword(options.password || 'surgut-demo'),
         ]);
       }
-      if (options.seed !== false) for (const r of seed()) await save(r);
+      if (options.seed !== false)
+        for (const r of options.history ? [...historySamples(), ...seed()] : seed()) await save(r);
     }, true);
   } catch (error) {
     await db.close();
@@ -175,6 +194,7 @@ export async function openStore(options = {}) {
   }
   return {
     dialect: db.dialect,
+    ping: () => transaction(() => query('SELECT 1')),
     close: db.close,
     overview: () =>
       transaction(async () =>

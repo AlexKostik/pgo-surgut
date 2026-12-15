@@ -1,3 +1,4 @@
+import { Defense, Gate } from './components/Defense.jsx';
 import { Footer, Theme, Failure, Loading } from './components/Portal.jsx';
 import { Admin } from './pages/Admin.jsx';
 import React, { useEffect, useState } from 'react';
@@ -24,6 +25,7 @@ export function App() {
 }
 
 function Portal({ busy, setBusy }) {
+  const [locked, setLocked] = useState(false);
   const [user, setUser] = useState(null);
   const [rows, setRows] = useState([]);
   const [page, setPage] = useState('home');
@@ -52,7 +54,7 @@ function Portal({ busy, setBusy }) {
         const data = await api('/reports');
         if (active) setRows(data);
       } catch (err) {
-        if (active && err.status === 401) reportError(err);
+        if (active && [401, 423].includes(err.status)) reportError(err);
       }
     }, 30000);
     return () => {
@@ -97,6 +99,14 @@ function Portal({ busy, setBusy }) {
     else setPendingReport(id);
   }
   function reportError(err) {
+    if (err.status === 423) {
+      setLocked(true);
+      setUser(null);
+      setRows([]);
+      setError('');
+      navigate('home');
+      return;
+    }
     // Ошибка записи не должна удалять введённый текст и выбранное фото.
     if (err.status >= 500 && !selected && !['new', 'profile'].includes(page)) setFailed(true);
     if (err.status === 401) {
@@ -150,7 +160,10 @@ function Portal({ busy, setBusy }) {
     navigate('home');
   }
   useEffect(() => {
+    const expired = () => reportError({ status: 423 });
+    window.addEventListener('pgo-locked', expired);
     run(() => login());
+    return () => window.removeEventListener('pgo-locked', expired);
   }, []);
   useEffect(() => {
     if (!toast) return;
@@ -182,6 +195,36 @@ function Portal({ busy, setBusy }) {
           r.id,
       );
     });
+  if (locked)
+    return (
+      <Gate
+        busy={busy}
+        error={error}
+        unlock={(code) =>
+          run(async () => {
+            await api('/unlock', { code });
+            location.reload();
+          })
+        }
+      />
+    );
+  const defense = (
+    <Defense
+      switchRole={(name) =>
+        run(async () => {
+          await login({ login: name, password: 'surgut-demo' });
+          navigate('all');
+          setToast('');
+        })
+      }
+      lock={() =>
+        run(async () => {
+          await api('/lock', {});
+          location.reload();
+        })
+      }
+    />
+  );
   if (failed)
     return (
       <Failure
@@ -194,6 +237,7 @@ function Portal({ busy, setBusy }) {
   if (page === 'home')
     return (
       <Home
+        defense={defense}
         rows={rows}
         visit={visit}
         error={error}
@@ -298,6 +342,7 @@ function Portal({ busy, setBusy }) {
             ))}
           </nav>
           <div className="account">
+            {defense}
             <Theme />
             <button
               className="profile-link"

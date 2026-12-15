@@ -10,3 +10,76 @@
 @import './account.css';
 @import './portal.css';
 @import './dark.css';
+.demo-open {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--blue);
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.demo-panel,
+.gate {
+  color: var(--ink);
+  background: var(--surface, #fff);
+  border: none;
+  border-radius: 20px;
+  padding: 24px;
+  width: min(410px, 94vw);
+  margin: auto;
+  box-shadow: 0 12px 64px #001c4426;
+}
+.gate {
+  margin: 12vh auto;
+}
+.demo-panel::backdrop {
+  background: #04182f99;
+}
+.demo-panel p,
+.gate p {
+  color: var(--muted);
+  margin: 10px 0;
+}
+.demo-role {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  gap: 8px;
+}
+.demo-role small,
+.demo-panel a,
+.gate a {
+  color: var(--blue);
+}
+.demo-panel img,
+.demo-panel a,
+.gate a,
+.gate input {
+  display: block;
+  margin: 12px auto;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.demo-panel a {
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .demo-open {
+    font-size: 11px;
+    padding: 4px;
+  }
+  .header-inner .account,
+  .home-header .inline {
+    gap: 4px;
+  }
+}
+@media (min-width:761px) and (max-width:1080px) {
+  .home-header nav a[href='#activity'], .home-header nav a[href='#faq'] {display:none}
+}
+@media (max-width:420px) {
+  .home-header .access span {max-width:52px;overflow:hidden;text-overflow:ellipsis}
+  .header-inner .account .profile-link span {max-width:58px;overflow:hidden;text-overflow:ellipsis}
+}

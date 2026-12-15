@@ -24,4 +24,10 @@ html = html.replace(
   '</body>',
   () => '<script>' + js.replace(/<\/script/gi, '<\\/script') + '</script></body>',
 );
-writeFileSync(path('PGO.html'), inlineImages(html));
+writeFileSync(path('PGO.html'), inlineImages(html.replace('<html ', '<html data-demo="true" ')));
+import { createHash } from 'node:crypto';
+const hash = createHash('sha256').update(html).digest('hex').slice(0, 12);
+writeFileSync(
+  path('sw.js'),
+  readFileSync(new URL('./sw.js', import.meta.url), 'utf8').replace('VERSION', hash),
+);

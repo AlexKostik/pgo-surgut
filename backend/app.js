@@ -1,3 +1,4 @@
+import { installGate } from './gate.js';
 import { addressLookup } from './address.js';
 import express from 'express';
 import { randomBytes } from 'node:crypto';
@@ -6,7 +7,11 @@ import { check } from '../shared/model.js';
 
 const ttl = 8 * 3600;
 const cookie = 'pgo_sid';
-export function createApp(store, lookup = addressLookup(process.env.REVERSE_URL)) {
+export function createApp(
+  store,
+  lookup = addressLookup(process.env.REVERSE_URL),
+  code = process.env.PGO_ACCESS_CODE,
+) {
   const app = express();
   const sessions = new Map();
   app.disable('x-powered-by');
@@ -21,8 +26,19 @@ export function createApp(store, lookup = addressLookup(process.env.REVERSE_URL)
     },
     express.json({ limit: '2300kb' }),
   );
+  app.get('/healthz', (_, res) => res.send('ok'));
+  app.get('/api/health', async (_, res) => {
+    await store.ping();
+    res.json({
+      ok: true,
+      database: store.dialect,
+      protected: !!code,
+      version: process.env.RENDER_GIT_COMMIT?.slice(0, 7) || '5.1',
+    });
+  });
+  installGate(app, code, sessions);
   app.get('/api/overview', async (_, res) => res.json(await store.overview()));
-  app.get('/api/health', (_, res) => res.json({ ok: true, database: store.dialect }));
+
   app.use('/api', (req, res, next) => {
     const now = Date.now();
     for (const [key, session] of sessions) if (session.until <= now) sessions.delete(key);
@@ -45,7 +61,12 @@ export function createApp(store, lookup = addressLookup(process.env.REVERSE_URL)
     const sid = randomBytes(32).toString('hex');
     sessions.set(sid, { user, until: Date.now() + ttl * 1000 });
     res
-      .cookie(cookie, sid, { maxAge: ttl * 1000, sameSite: 'strict', httpOnly: true })
+      .cookie(cookie, sid, {
+        secure: !!code,
+        maxAge: ttl * 1000,
+        sameSite: 'strict',
+        httpOnly: true,
+      })
       .json({ user });
   });
   app.post('/api/logout', (req, res) => {

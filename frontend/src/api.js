@@ -7,9 +7,10 @@ import {
   profileName,
 } from '../../shared/model.js';
 import { overview } from '../../shared/overview.js';
-import { seed } from '../../shared/seed.js';
+import { seed, historySamples } from '../../shared/seed.js';
 
-export const standalone = location.protocol === 'file:';
+export const standalone =
+  location.protocol === 'file:' || document.documentElement.dataset.demo === 'true';
 let demoUser = null;
 const profiles = accounts.map((u) => ({ ...u }));
 const passwords = new Map();
@@ -23,10 +24,10 @@ function loadDemo() {
   } catch {
     /* В режиме file браузер может отключить хранилище. */
   }
-  return (memory ??= seed());
+  return (memory ??= [...historySamples(), ...seed()]);
 }
 
-// Интерактивный пример по file://. В HTTP-режиме решения всегда принимает сервер.
+// Интерактивный пример для автономного файла и публичной копии.
 function demo(path, data) {
   if (path === '/overview') return overview(loadDemo());
   if (path === '/session') return { user: demoUser };
@@ -89,6 +90,7 @@ export async function api(path, data) {
   );
   if (response.status >= 500)
     throw Object.assign(Error('Временная ошибка сервера.'), { status: response.status });
+  if (response.status === 423) window.dispatchEvent(new Event('pgo-locked'));
   const result = await response.json();
   if (!response.ok) throw Object.assign(new Error(result.error), { status: response.status });
   return result;
@@ -126,7 +128,7 @@ export function resetDemo() {
   } catch {
     // Без доступа к хранилищу достаточно очистить данные вкладки.
   }
-  memory = seed();
+  memory = [...historySamples(), ...seed()];
   profiles.splice(0, profiles.length, ...accounts.map((u) => ({ ...u })));
   passwords.clear();
 }

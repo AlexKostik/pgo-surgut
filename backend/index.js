@@ -1,8 +1,14 @@
 import { createApp } from './app.js';
 import { openStore } from './db/store.js';
 
+if (
+  process.env.RENDER &&
+  (!process.env.DATABASE_URL || (process.env.PGO_ACCESS_CODE || '').length < 16)
+)
+  throw Error('Для стенда нужны DATABASE_URL и длинный PGO_ACCESS_CODE.');
 const store = await openStore({
   url: process.env.DATABASE_URL,
+  history: !!process.env.RENDER,
   usePg: Boolean(process.env.PGHOST),
   file: process.env.PGO_FILE,
   password: process.env.DEMO_PASSWORD,

@@ -62,3 +62,29 @@ jobs:
         with:
           name: pgo-history
           path: pgo.bundle
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: pgo-publication
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v6
+        with:
+          name: pgo-demo
+          path: checked
+      - name: Выпустить проверенную сборку и обновить ветку Render
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA" || exit 0
+          cp checked/frontend/dist/PGO.html .
+          zip -j PGO-Defense.zip PGO.html docs/*.pdf docs/*.docx docs/defense.md docs/code-guide.md docs/qr*.png
+          tag="v5.1-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT"
+          gh release create "$tag" PGO.html PGO-Defense.zip docs/Presentation.pdf --target "$GITHUB_SHA" --latest --title "ПГО 5.1 · сборка $GITHUB_RUN_NUMBER" --notes "Откройте PGO.html в браузере. В архиве также есть отчёт, слайды и план защиты."
+          git push origin HEAD:refs/heads/production
