@@ -1,3 +1,5 @@
+import { Theme, Footer } from '../components/Portal.jsx';
+import { About, Activity, Numbers, useActivity } from './Activity.jsx';
 import { standalone, resetDemo } from '../api.js';
 import React from 'react';
 import { categories } from '../../../shared/model.js';
@@ -12,7 +14,8 @@ const steps = [
   ],
 ];
 
-export function Home({ user, start, busy, logout, error }) {
+export function Home({ user, rows, visit, start, busy, logout, error }) {
+  const [data, retry] = useActivity(user, rows);
   const name = user?.name || 'Войти';
   return (
     <>
@@ -21,12 +24,15 @@ export function Home({ user, start, busy, logout, error }) {
           <Brand />
           <nav aria-label="Навигация по главной">
             <a href="#categories">Категории</a>
-            <a href="#steps">Как это работает</a>
+            <a href="#activity">События</a>
+            <a href="#about">О портале</a>
+            <a href="#faq">Вопросы</a>
             <button type="button" disabled={busy} onClick={() => start('all')}>
               Все обращения
             </button>
           </nav>
           <div className="inline">
+            <Theme />
             <button
               className="access"
               disabled={busy}
@@ -72,6 +78,7 @@ export function Home({ user, start, busy, logout, error }) {
           </div>
         </section>
 
+        <Numbers data={data} retry={retry} />
         <section id="categories" className="home-section">
           <h2>О чём хотите сообщить?</h2>
           <div className="topics">
@@ -85,6 +92,7 @@ export function Home({ user, start, busy, logout, error }) {
           </div>
         </section>
 
+        <Activity {...{ data, rows, visit, busy }} />
         <section id="steps" className="home-section">
           <h2>Как это работает</h2>
           <ol className="steps">
@@ -99,18 +107,25 @@ export function Home({ user, start, busy, logout, error }) {
             ))}
           </ol>
         </section>
+        <About />
         {standalone && !user && (
-          <button className="link" onClick={() => {
-            if (confirm('Удалить локальные учебные обращения, изменения профилей и оценки ПГО в этом браузере?')) {
-              resetDemo();
-              start('all');
-            }
-          }}>Начать показ заново</button>
+          <button
+            className="link"
+            onClick={() => {
+              if (
+                confirm(
+                  'Удалить локальные учебные обращения, изменения профилей и оценки ПГО в этом браузере?',
+                )
+              ) {
+                resetDemo();
+                start('all');
+              }
+            }}
+          >
+            Начать показ заново
+          </button>
         )}
-        <footer>
-          <span>ПГО · Учебный проект СурГУ</span>
-          <span>Обращения не передаются в городские службы.</span>
-        </footer>
+        <Footer home />
       </main>
     </>
   );

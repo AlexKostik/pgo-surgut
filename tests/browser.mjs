@@ -57,7 +57,39 @@ try {
   await button('Войти').waitFor();
   await page.locator('.home').waitFor();
   assert.ok(await page.locator('link[rel="icon"]').getAttribute('href'));
+  await page.locator('.numbers').waitFor();
+  await page
+    .locator('.comparison img')
+    .first()
+    .evaluate((img) => img.decode());
   await shot('00-home');
+  await page.screenshot({ path: dir + '/cover.png', animations: 'disabled' });
+  await click('Тёмная тема');
+  await page.reload();
+  await button('Светлая тема').waitFor();
+  await page.locator('.numbers').waitFor();
+  await shot('10-dark');
+  await click('Светлая тема');
+  await page.locator('#faq summary').first().click();
+  assert.equal(await page.locator('#faq details[open]').count(), 1);
+  await page.locator('#faq summary').first().click();
+  await page.getByRole('slider').press('ArrowRight');
+  assert.equal(await page.getByRole('slider').inputValue(), '51');
+  const response = await page.goto(base + '/missing/page');
+  assert.equal(response.status(), 404);
+  await page.getByText('Страница не найдена').waitFor();
+  await page.getByRole('link', { name: 'На главную' }).click();
+  await page.route('**/api/login', (route) => route.fulfill({ status: 500, json: {} }));
+  await click('Войти');
+  await click('Войти');
+  await page.getByText('Сервер временно недоступен').waitFor();
+  await page.unroute('**/api/login');
+  await page.getByRole('link', { name: 'На главную' }).click();
+  await page.locator('.feed button').first().click();
+  await login('Анна Орлова');
+  await page.locator('.detail').waitFor();
+  await logout();
+  await page.locator('.numbers').waitFor();
   for (const width of [320, 390, 768, 1024]) {
     await page.setViewportSize({ width, height: 844 });
     assert.ok(
@@ -72,7 +104,13 @@ try {
   await login('Анна Орлова');
   assert.equal(await page.locator('.editor select').first().inputValue(), 'roads');
   await click('На главную');
-  await page.setViewportSize({ width: 320, height: 780 });
+  for (const width of [921, 1024, 320]) {
+    await page.setViewportSize({ width, height: 780 });
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+      'Главная после входа, ширина ' + width,
+    );
+  }
   assert.ok(
     await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
     'Главная после входа',
@@ -183,7 +221,12 @@ try {
     .first()
     .waitFor();
   await shot('07-profile');
+  await click('Тёмная тема');
+  await shot('11-profile-dark');
+  await click('Светлая тема');
   await logout();
+  await page.locator('.feed').last().locator('button').first().waitFor();
+  await page.locator('.feeds').screenshot({ path: dir + '/activity.png' });
   await login('Ольга Соколова');
   await click('Управление');
   const search = page.getByLabel('Поиск пользователей');
@@ -192,6 +235,9 @@ try {
   await search.fill('');
   await button('Скрыть комментарий').waitFor();
   await shot('08-admin');
+  await click('Тёмная тема');
+  await shot('12-admin-dark');
+  await click('Светлая тема');
   await page.setViewportSize({ width: 360, height: 800 });
   await shot('09-admin-mobile');
   page.once('dialog', (dialog) => dialog.accept());
@@ -263,6 +309,21 @@ try {
   await page.goto(pathToFileURL(resolve('frontend/dist/PGO.html')).href);
   await page.locator('.home').waitFor();
   page.once('dialog', (dialog) => dialog.accept());
+  await page
+    .locator('.comparison img')
+    .first()
+    .evaluate((img) => img.decode());
+  await page
+    .locator('.logo')
+    .first()
+    .evaluate((img) => img.decode());
+  assert.ok(
+    await page.evaluate(() =>
+      getComputedStyle(document.querySelector('.panorama'), '::after').backgroundImage.includes(
+        'data:image/',
+      ),
+    ),
+  );
   await click('Начать показ заново');
   await login('Анна Орлова');
   await page.locator('.ticket').first().waitFor();
@@ -274,7 +335,10 @@ try {
     0,
   );
   await form();
+  await page.locator('input[type=file]').setInputFiles('docs/screenshots/02-map.png');
+  await page.locator('.preview').waitFor();
   await click('Отправить обращение');
+  await page.getByText('Вы участвуете').waitFor();
   await logout();
   await login('Михаил Белов');
   await form();
@@ -297,6 +361,9 @@ try {
   await click('Мои обращения');
   await open();
   await page.locator('.result').getByText('Проход свободен.').waitFor();
+  await page.getByText('Сравнить до и после').click();
+  await page.getByRole('slider').press('Home');
+  assert.equal(await page.getByRole('slider').inputValue(), '0');
   await click('5 ★');
   await page.getByText('5 из 5', { exact: false }).first().waitFor();
   console.log('PGO.html без сети: от подачи до оценки');

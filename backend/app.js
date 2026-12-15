@@ -1,7 +1,7 @@
 import { addressLookup } from './address.js';
 import express from 'express';
 import { randomBytes } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { check } from '../shared/model.js';
 
 const ttl = 8 * 3600;
@@ -21,6 +21,7 @@ export function createApp(store, lookup = addressLookup(process.env.REVERSE_URL)
     },
     express.json({ limit: '2300kb' }),
   );
+  app.get('/api/overview', async (_, res) => res.json(await store.overview()));
   app.get('/api/health', (_, res) => res.json({ ok: true, database: store.dialect }));
   app.use('/api', (req, res, next) => {
     const now = Date.now();
@@ -80,8 +81,22 @@ export function createApp(store, lookup = addressLookup(process.env.REVERSE_URL)
     res.json(await store.apply(req.user, action, { ...req.body, id: Number(id) }));
   });
   app.use('/api', (_, res) => res.status(404).json({ error: 'Маршрут не найден.' }));
-  if (existsSync('frontend/dist/index.html')) app.use(express.static('frontend/dist'));
-  else
+  const index = 'frontend/dist/index.html';
+  const page = existsSync(index) && readFileSync(index, 'utf8');
+  function errorPage(res, code) {
+    res
+      .status(code)
+      .type('html')
+      .send(
+        page
+          .replace('<html ', '<html data-error="' + code + '" ')
+          .replace('<head>', '<head><base href="/">'),
+      );
+  }
+  if (page) {
+    app.use(express.static('frontend/dist'));
+    app.use((req, res) => errorPage(res, 404));
+  } else
     app.get('/', (_, res) =>
       res
         .status(503)
@@ -91,6 +106,7 @@ export function createApp(store, lookup = addressLookup(process.env.REVERSE_URL)
     if (res.headersSent) return next(err);
     const status = err.status || 500;
     if (status >= 500) console.error(err);
+    if (page && status >= 500 && !req.path.startsWith('/api/')) return errorPage(res, 500);
     const message =
       status === 413
         ? 'Фотография слишком большая.'

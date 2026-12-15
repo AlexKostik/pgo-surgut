@@ -6,6 +6,7 @@ import {
   registration,
   profileName,
 } from '../../shared/model.js';
+import { overview } from '../../shared/overview.js';
 import { seed } from '../../shared/seed.js';
 
 export const standalone = location.protocol === 'file:';
@@ -27,6 +28,7 @@ function loadDemo() {
 
 // Интерактивный пример по file://. В HTTP-режиме решения всегда принимает сервер.
 function demo(path, data) {
+  if (path === '/overview') return overview(loadDemo());
   if (path === '/session') return { user: demoUser };
   if (path === '/register') {
     const u = registration(data);
@@ -85,6 +87,8 @@ export async function api(path, data) {
         }
       : {},
   );
+  if (response.status >= 500)
+    throw Object.assign(Error('Временная ошибка сервера.'), { status: response.status });
   const result = await response.json();
   if (!response.ok) throw Object.assign(new Error(result.error), { status: response.status });
   return result;
