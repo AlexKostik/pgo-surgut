@@ -93,6 +93,10 @@ export function createApp(
     for (const s of sessions.values()) if (s.user.login === user.login) s.user = user;
     res.json({ user });
   });
+  app.get('/api/trash', async (req, res) => {
+    check(req.user.role === 'dispatcher', 'Недостаточно прав.', 403);
+    res.json(await store.trash());
+  });
   app.get('/api/users', async (req, res) => {
     check(req.user.role === 'dispatcher', 'Недостаточно прав.', 403);
     res.json(await store.users());

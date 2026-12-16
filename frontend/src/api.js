@@ -29,7 +29,7 @@ function loadDemo() {
 
 // Интерактивный пример для автономного файла и публичной копии.
 function demo(path, data) {
-  if (path === '/overview') return overview(loadDemo());
+  if (path === '/overview') return overview(loadDemo().filter((r) => !r.deleted_at));
   if (path === '/session') return { user: demoUser };
   if (path === '/register') {
     const u = registration(data);
@@ -63,6 +63,13 @@ function demo(path, data) {
     return profiles.slice();
   }
   const rows = loadDemo();
+  if (path === '/trash') {
+    check(demoUser.role === 'dispatcher', 'Недостаточно прав.', 403);
+    return rows
+      .filter((r) => r.deleted_at)
+      .map(({ id, title, address, deleted_at }) => ({ id, title, address, deleted_at }))
+      .sort((a, b) => b.deleted_at.localeCompare(a.deleted_at));
+  }
   if (!data) return visible(rows, demoUser);
   const [, , id, action] = path.split('/');
   const r = applyAction(rows, demoUser, action || 'create', { ...data, id: Number(id) });
@@ -74,7 +81,7 @@ function demo(path, data) {
       throw Error('Хранилище заполнено. Откройте серверную версию.');
   }
   memory = next;
-  return r;
+  return action === 'delete' ? { id: r.id } : r;
 }
 export async function api(path, data) {
   if (standalone) return demo(path, data);

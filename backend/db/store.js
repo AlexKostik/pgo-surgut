@@ -154,7 +154,10 @@ export async function openStore(options = {}) {
   }
 
   async function list() {
-    const rows = await query('SELECT * FROM reports ORDER BY id DESC');
+    const rows = await query(
+      'SELECT r.*, d.deleted_at FROM reports r LEFT JOIN deleted_reports d ON d.report_id=r.id ORDER BY r.id DESC',
+    );
+    for (const row of rows) if (!row.deleted_at) delete row.deleted_at;
     const byId = new Map(rows.map((r) => [r.id, { ...r, participants: [], events: [] }]));
     for (const { report_id, ...p } of await query('SELECT * FROM participations ORDER BY joined')) {
       byId.get(report_id).participants.push(p);
@@ -202,8 +205,14 @@ export async function openStore(options = {}) {
           await query(
             `SELECT r.id, r.category, r.status, r.created,
         (SELECT MAX(e.created) FROM events e WHERE e.report_id=r.id AND e.kind='done') AS completed
-        FROM reports r`,
+        FROM reports r WHERE NOT EXISTS (SELECT 1 FROM deleted_reports d WHERE d.report_id=r.id)`,
           ),
+        ),
+      ),
+    trash: () =>
+      transaction(() =>
+        query(
+          'SELECT r.id,r.title,r.address,d.deleted_at FROM reports r JOIN deleted_reports d ON d.report_id=r.id ORDER BY d.deleted_at DESC',
         ),
       ),
     users: () => transaction(() => query('SELECT login,name,role FROM users ORDER BY login')),
@@ -243,6 +252,17 @@ export async function openStore(options = {}) {
       transaction(async () => {
         const rows = await list();
         const changed = applyAction(rows, user, action, body);
+        if (action === 'delete') {
+          await query(
+            'INSERT INTO deleted_reports (report_id,deleted_at,deleted_by) VALUES (?,?,?)',
+            [changed.id, changed.deleted_at, user.login],
+          );
+          return { id: changed.id };
+        }
+        if (action === 'restore') {
+          await query('DELETE FROM deleted_reports WHERE report_id=?', [changed.id]);
+          return changed;
+        }
         await save(
           changed,
           rows.find((r) => r.id === changed.id),

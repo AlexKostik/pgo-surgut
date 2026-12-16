@@ -174,12 +174,32 @@ async function fullFlow(options) {
     assert.equal((await roads(path + 'start', {})).status, 200);
     assert.equal((await roads(path + 'finish', { note: 'Снег убран', photo })).status, 200);
     assert.equal((await misha(path + 'join', {})).status, 409);
+    for (const client of [anna, roads]) {
+      assert.equal((await client(path + 'delete', { role: 'dispatcher' })).status, 403);
+      assert.equal((await client('/trash')).status, 403);
+    }
+    assert.equal((await dispatch(path + 'delete', {})).status, 200);
+    for (const client of [anna, misha, roads, dispatch])
+      assert.deepEqual((await client('/reports')).data, []);
+    assert.equal((await anna('/overview')).data.total, 0);
+    assert.equal((await anna(path + 'comment', { note: 'Не видно' })).status, 404);
+    assert.equal((await anna(path + 'restore', {})).status, 403);
+    assert.equal((await dispatch(path + 'delete', {})).status, 404);
   } finally {
     await db.close();
   }
   db = await openStore(options);
   try {
     const app = createApp(db);
+    const admin = await signIn(app, 'dispatch');
+    assert.equal((await admin('/trash')).data[0].id, id);
+    const resident = await signIn(app, 'anna');
+    const next = await resident('/reports', sample);
+    assert.ok(next.data.id > id);
+    assert.equal((await admin('/reports/' + id + '/restore', {})).status, 200);
+    assert.equal((await admin('/reports/' + id + '/restore', {})).status, 409);
+    assert.deepEqual((await admin('/trash')).data, []);
+    assert.equal((await resident('/overview')).data.completed, 1);
     for (const login of ['anna', 'misha']) {
       const client = await signIn(app, login);
       const r = (await client('/reports')).data.find((x) => x.id === id);

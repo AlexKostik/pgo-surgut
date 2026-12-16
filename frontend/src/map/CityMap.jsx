@@ -6,7 +6,9 @@ import { Scheme } from './Scheme.jsx';
 import { StreetMap } from './StreetMap.jsx';
 import { YandexMap, loadYandex } from './YandexMap.jsx';
 
-export function CityMap(props) {
+export function CityMap({ rows, ...rest }) {
+  const active = React.useMemo(() => rows.filter((r) => r.status !== 'done'), [rows]);
+  const props = { ...rest, rows: active };
   const [provider, setProvider] = useState(standalone || !navigator.onLine ? 'scheme' : 'loading');
   const [yandex, setYandex] = useState(null);
   const scheme = provider === 'scheme';
@@ -35,7 +37,10 @@ export function CityMap(props) {
   }, [provider]);
 
   function renderMap() {
-    if (scheme) return <Scheme {...props} choose={props.choose && ((p) => props.choose({ ...p, scheme: true }))} />;
+    if (scheme)
+      return (
+        <Scheme {...props} choose={props.choose && ((p) => props.choose({ ...p, scheme: true }))} />
+      );
     if (provider === 'yandex')
       return <YandexMap {...props} maps={yandex} onFailure={() => setProvider('osm')} />;
     if (provider === 'osm') return <StreetMap {...props} onFailure={() => setProvider('scheme')} />;
@@ -63,18 +68,21 @@ export function CityMap(props) {
       </div>
       {!props.choose && (
         <div className="legend" role="group" aria-label="Фильтр по статусу на карте">
-          {Object.entries(statuses).map(([id, label]) => (
-            <button
-              type="button"
-              className={id}
-              key={id}
-              aria-pressed={props.status === id}
-              onClick={() => props.onStatus(props.status === id ? '' : id)}
-            >
-              <i />
-              {label}
-            </button>
-          ))}
+          {props.status === 'done' && <small>Выполненные обращения доступны в списке.</small>}
+          {Object.entries(statuses)
+            .filter(([id]) => id !== 'done')
+            .map(([id, label]) => (
+              <button
+                type="button"
+                className={id}
+                key={id}
+                aria-pressed={props.status === id}
+                onClick={() => props.onStatus(props.status === id ? '' : id)}
+              >
+                <i />
+                {label}
+              </button>
+            ))}
         </div>
       )}
     </div>

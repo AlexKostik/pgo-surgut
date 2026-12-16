@@ -134,3 +134,23 @@ button.line-item:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.fields .delete-report {
+  color: var(--red);
+  align-self: flex-start;
+  margin-top: 12px;
+}
+.administration .trash {
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.trash summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.trash[open] summary {
+  margin-bottom: 12px;
+}
+.trash .link {
+  justify-self: start;
+}

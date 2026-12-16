@@ -152,6 +152,27 @@ export function Detail({ r, user, send, back, error, busy }) {
         )}
         <ActionForm key={r.id + '-' + r.status} {...{ r, user, send, busy }} />
         <Feedback key={r.id} {...{ r, user, send, busy }} />
+        {user.role === 'dispatcher' && (
+          <button
+            type="button"
+            className="plain delete-report"
+            disabled={busy}
+            onClick={() => {
+              if (
+                confirm(
+                  'Удалить обращение № ' +
+                    r.id +
+                    ' «' +
+                    r.title +
+                    '»?\nОно исчезнет у всех пользователей. Вернуть его можно в разделе «Управление» → «Корзина».',
+                )
+              )
+                send('delete', { id: r.id });
+            }}
+          >
+            Удалить обращение
+          </button>
+        )}
         <ErrorBox text={error} />
       </div>
       <section className="card journal">

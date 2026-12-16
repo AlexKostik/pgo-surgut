@@ -28,7 +28,7 @@ export const late = (r) => r.status !== 'done' && !!r.due && r.due < day();
 export const mine = (r, user) =>
   r.author === user.login || r.participants.some((x) => x.resident === user.login);
 export const visible = (list, user) =>
-  list.filter((r) => user.role !== 'worker' || r.worker === user.login);
+  list.filter((r) => !r.deleted_at && (user.role !== 'worker' || r.worker === user.login));
 
 export function distance(a, b) {
   const rad = Math.PI / 180;
@@ -120,7 +120,14 @@ export function applyAction(list, user, action, data = {}, now = Date.now()) {
     };
   }
   const original = list.find((r) => r.id === data.id);
-  check(original, 'Такого обращения нет.', 404);
+  if (action === 'delete' || action === 'restore') requireRole('dispatcher');
+  check(original && (!original.deleted_at || action === 'restore'), 'Такого обращения нет.', 404);
+  if (action === 'delete') return { ...original, deleted_at: created };
+  if (action === 'restore') {
+    check(original.deleted_at, 'Обращение уже восстановлено.', 409);
+    const { deleted_at, ...restored } = original;
+    return restored;
+  }
   const r = { ...original, events: [...original.events], participants: [...original.participants] };
   const requireStatus = (status) =>
     check(r.status === status, 'Статус изменился. Обновите список.', 409);

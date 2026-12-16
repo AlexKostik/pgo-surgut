@@ -5,6 +5,24 @@ import { ErrorBox } from '../components/UI.jsx';
 
 export function Admin({ rows, open, busy, error, send }) {
   const [users, setUsers] = useState(null);
+  const [trash, setTrash] = useState(null);
+  const [trashError, setTrashError] = useState('');
+  useEffect(() => {
+    let active = true;
+    api('/trash')
+      .then((items) => {
+        if (active) {
+          setTrash(items);
+          setTrashError('');
+        }
+      })
+      .catch((err) => {
+        if (active) setTrashError(err.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [rows]);
   const [query, setQuery] = useState('');
   const [role, setRole] = useState('');
   const [failure, setFailure] = useState('');
@@ -43,6 +61,25 @@ export function Admin({ rows, open, busy, error, send }) {
         </div>
       </div>
       <ErrorBox text={error} />
+      <details className="card block trash">
+        <summary>Корзина · {trash?.length ?? '…'}</summary>
+        <ErrorBox text={trashError} />
+        {trash?.length === 0 && <p>Удалённых обращений нет.</p>}
+        {trash?.map((r) => (
+          <article className="line-item" key={r.id}>
+            <b>
+              № {r.id} · {r.title}
+            </b>
+            <small>
+              {r.address} · Удалено{' '}
+              {new Date(r.deleted_at).toLocaleString('ru-RU', { timeZone: 'Asia/Yekaterinburg' })}
+            </small>
+            <button className="link" disabled={busy} onClick={() => send('restore', { id: r.id })}>
+              Восстановить
+            </button>
+          </article>
+        ))}
+      </details>
       <div className="cabinet-grid">
         <section className="card block">
           <h2>Пользователи · {filtered.length}</h2>

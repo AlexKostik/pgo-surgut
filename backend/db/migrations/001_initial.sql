@@ -49,3 +49,10 @@ CREATE TABLE IF NOT EXISTS feedback (
   cycle INTEGER NOT NULL,
   PRIMARY KEY (report_id,seq)
 );
+
+-- Отдельная запись позволяет восстановить обращение с исходным статусом и историей.
+CREATE TABLE IF NOT EXISTS deleted_reports (
+  report_id INTEGER PRIMARY KEY REFERENCES reports(id),
+  deleted_at TEXT NOT NULL,
+  deleted_by TEXT NOT NULL REFERENCES users(login)
+);

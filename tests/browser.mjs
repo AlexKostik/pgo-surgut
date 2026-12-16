@@ -46,6 +46,27 @@ try {
   };
   const title = 'Переход завален снегом';
   const open = () => page.locator('.ticket').filter({ hasText: title }).first().click();
+  const checkTrash = async () => {
+    await logout();
+    await login('Ольга Соколова');
+    await open();
+    page.once('dialog', (dialog) => dialog.dismiss());
+    await click('Удалить обращение');
+    await button('Удалить обращение').waitFor();
+    page.once('dialog', (dialog) => dialog.accept());
+    await click('Удалить обращение');
+    await page.locator('.ticket').first().waitFor();
+    assert.equal(await page.locator('.ticket').filter({ hasText: title }).count(), 0);
+    await click('Управление');
+    await page.locator('.trash summary').click();
+    await page.locator('.trash').getByText(title, { exact: false }).waitFor();
+    await click('Восстановить');
+    await page.getByText('Удалённых обращений нет.').waitFor();
+    await click('Очередь обращений');
+    await open();
+    await page.locator('.status.done').waitFor();
+    await page.locator('img[alt="Фото результата"]').waitFor();
+  };
   const form = async () => {
     await click('Подать обращение');
     await click('Заполнить пример');
@@ -244,6 +265,18 @@ try {
   await click('Скрыть комментарий');
   await page.getByText('Нет открытых комментариев.').waitFor();
   await logout();
+  await page.setViewportSize({ width: 1440, height: 950 });
+  await login('Анна Орлова');
+  await click('Схема');
+  await page.locator('.pin').first().waitFor();
+  assert.equal(await page.locator('.pin.done').count(), 0);
+  await page.getByLabel('Статус', { exact: true }).selectOption('done');
+  await page.locator('.ticket').filter({ hasText: title }).first().waitFor();
+  assert.equal(await page.locator('.pin').count(), 0);
+  await open();
+  assert.equal(await button('Удалить обращение').count(), 0);
+  await checkTrash();
+  await logout();
   console.log('HTTP: обе учётные записи видят отчёт и фото; БД ' + store.dialect);
   await page.setViewportSize({ width: 390, height: 844 });
   await login('Михаил Белов');
@@ -366,6 +399,7 @@ try {
   assert.equal(await page.getByRole('slider').inputValue(), '0');
   await click('5 ★');
   await page.getByText('5 из 5', { exact: false }).first().waitFor();
+  await checkTrash();
   console.log('PGO.html без сети: от подачи до оценки');
   assert.deepEqual(issues, []);
 } catch (error) {

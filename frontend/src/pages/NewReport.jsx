@@ -212,7 +212,7 @@ export function NewReport({ rows, user, send, back, error, busy, category = 'sno
         </button>
       </form>
       <div className="location">
-        <CityMap rows={rows.filter((r) => r.status !== 'done')} point={point} choose={choose} />
+        <CityMap rows={rows} point={point} choose={choose} />
       </div>
     </div>
   );

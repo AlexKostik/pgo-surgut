@@ -176,11 +176,18 @@ function Portal({ busy, setBusy }) {
         '/reports' + (action === 'create' ? '' : '/' + data.id + '/' + action),
         data,
       );
+      if (action === 'delete') {
+        setRows((prev) => prev.filter((row) => row.id !== r.id));
+        open(null);
+        setToast('Обращение № ' + r.id + ' перемещено в корзину');
+        return;
+      }
       setRows((prev) => [r, ...prev.filter((row) => row.id !== r.id)].sort((a, b) => b.id - a.id));
       if (page === 'new') setPage('mine');
-      if (!['rate', 'comment', 'moderate'].includes(action)) open(r.id);
+      if (!['rate', 'comment', 'moderate', 'restore'].includes(action)) open(r.id);
       setToast(
         {
+          restore: 'Обращение восстановлено',
           rate: 'Оценка сохранена',
           comment: 'Комментарий добавлен',
           moderate: 'Комментарий скрыт',
