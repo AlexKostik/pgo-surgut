@@ -93,6 +93,10 @@ function Portal({ busy, setBusy }) {
     setDestination(next);
     navigate(user ? next : 'login');
   }
+  function filter(status, category) {
+    navigate('all');
+    setFilters({ query: '', status, category });
+  }
   function visit(id) {
     start('all');
     if (user) open(id);
@@ -244,6 +248,8 @@ function Portal({ busy, setBusy }) {
   if (page === 'home')
     return (
       <Home
+        workspace={user && !resident ? allTitle : null}
+        filter={filter}
         defense={defense}
         rows={rows}
         visit={visit}
@@ -297,10 +303,6 @@ function Portal({ busy, setBusy }) {
       );
     if (page === 'new') return <NewReport {...props} category={category} />;
     if (page === 'stats') {
-      function filter(status, category) {
-        navigate('all');
-        setFilters({ query: '', status, category });
-      }
       return (
         <>
           <ErrorBox text={error} />
@@ -322,17 +324,14 @@ function Portal({ busy, setBusy }) {
     <>
       <header>
         <div className="header-inner">
-          {resident ? (
-            <button
-              className="home-button"
-              aria-label="На главную"
-              onClick={() => navigate('home')}
-            >
-              <Brand />
-            </button>
-          ) : (
+          <button
+            type="button"
+            className="home-button"
+            aria-label="На главную"
+            onClick={() => navigate('home')}
+          >
             <Brand />
-          )}
+          </button>
           <nav>
             {nav.map(([key, title, icon]) => (
               <button

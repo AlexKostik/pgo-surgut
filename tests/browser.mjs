@@ -46,6 +46,15 @@ try {
   };
   const title = 'Переход завален снегом';
   const open = () => page.locator('.ticket').filter({ hasText: title }).first().click();
+  const checkStaffHome = async (workspace) => {
+    await click('На главную');
+    const home = page.locator('.home');
+    await home.waitFor();
+    await button('Выйти').waitFor();
+    assert.equal(await button('Подать обращение').count(), 0);
+    await home.getByRole('button', { name: workspace, exact: true }).click();
+    await page.getByRole('heading', { name: new RegExp(workspace) }).waitFor();
+  };
   const checkTrash = async () => {
     await logout();
     await login('Ольга Соколова');
@@ -178,12 +187,14 @@ try {
   await page.getByText('Участники · 2').waitFor();
   await logout();
   await login('Ольга Соколова');
+  await checkStaffHome('Очередь обращений');
   await open();
   await shot('04-dispatch');
   await click('Назначить исполнителя');
   await page.locator('.status.assigned').waitFor();
   await logout();
   await login('Дорожная бригада');
+  await checkStaffHome('Мои задания');
   await open();
   await click('Взять в работу');
   await page.getByLabel('Что сделано').fill('Сугроб убран, выход на переход свободен.');

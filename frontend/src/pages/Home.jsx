@@ -14,7 +14,7 @@ const steps = [
   ],
 ];
 
-export function Home({ defense, user, rows, visit, start, busy, logout, error }) {
+export function Home({ defense, user, rows, visit, start, busy, logout, error, workspace, filter }) {
   const [data, retry] = useActivity(user, rows);
   const name = user?.name || 'Войти';
   return (
@@ -28,7 +28,7 @@ export function Home({ defense, user, rows, visit, start, busy, logout, error })
             <a href="#about">О портале</a>
             <a href="#faq">Вопросы</a>
             <button type="button" disabled={busy} onClick={() => start('all')}>
-              Все обращения
+              {workspace || 'Все обращения'}
             </button>
           </nav>
           <div className="inline">
@@ -63,13 +63,18 @@ export function Home({ defense, user, rows, visit, start, busy, logout, error })
               обращений
             </h1>
             <p>
-              Сообщите о проблеме в городе, поддержите обращение соседа или узнайте, как идут
-              работы.
+              {workspace
+                ? 'Просматривайте обращения на карте и отслеживайте ход работ.'
+                : 'Сообщите о проблеме в городе, поддержите обращение соседа или узнайте, как идут работы.'}
             </p>
             <div className="home-actions">
-              <button className="primary" disabled={busy} onClick={() => start('new')}>
-                <Icon name="Plus" size={20} />
-                Подать обращение
+              <button
+                className="primary"
+                disabled={busy}
+                onClick={() => start(workspace ? 'all' : 'new')}
+              >
+                <Icon name={workspace ? 'List' : 'Plus'} size={20} />
+                {workspace || 'Подать обращение'}
               </button>
               <button className="secondary" disabled={busy} onClick={() => start('map')}>
                 <Icon name="Map" />
@@ -81,10 +86,14 @@ export function Home({ defense, user, rows, visit, start, busy, logout, error })
 
         <Numbers data={data} retry={retry} />
         <section id="categories" className="home-section">
-          <h2>О чём хотите сообщить?</h2>
+          <h2>{workspace ? 'Обращения по категориям' : 'О чём хотите сообщить?'}</h2>
           <div className="topics">
             {Object.entries(categories).map(([id, label]) => (
-              <button key={id} disabled={busy} onClick={() => start('new', id)}>
+              <button
+                key={id}
+                disabled={busy}
+                onClick={() => (workspace ? filter('', id) : start('new', id))}
+              >
                 <TypeIcon category={id} />
                 <strong>{label}</strong>
                 <Icon name="ChevronRight" size={17} />
